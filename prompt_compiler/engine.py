@@ -10,6 +10,12 @@ from .source import split_clauses
 
 MAX_PROMPT_LENGTH = 12_000
 MAX_CLAUSES = 200
+
+
+class PromptLimitError(ValueError):
+    """The prompt exceeds the analysis input budget."""
+
+
 _CONFLICTS = {"contradiction", "conditional_conflict"}
 _MESSAGES = {
     "en": {
@@ -106,10 +112,10 @@ class Report:
 def analyze(prompt: str, language: str = "en") -> Report:
     messages = _MESSAGES[language]
     if len(prompt) > MAX_PROMPT_LENGTH:
-        raise ValueError(f"Maximum prompt length: {MAX_PROMPT_LENGTH} characters.")
+        raise PromptLimitError(f"Maximum prompt length: {MAX_PROMPT_LENGTH} characters.")
     clauses = split_clauses(prompt)
     if len(clauses) > MAX_CLAUSES:
-        raise ValueError(f"Maximum analyzed clauses: {MAX_CLAUSES}.")
+        raise PromptLimitError(f"Maximum analyzed clauses: {MAX_CLAUSES}.")
     language_findings = inspect_language(clauses, language)
 
     instructions = []

@@ -9,6 +9,9 @@ _MARKER = re.compile(r"^\s*(?:(?:[-*+]|[0-9]+[.)])\s+)?")
 _HEADING = re.compile(r"^#{1,6}\s+")
 _LITERAL = re.compile(r"`+[^`]*`+|\"[^\"]*\"|“[^”]*”|‘[^’]*’|«[^»]*»|(?<!\w)'[^']*'(?!\w)")
 _SEPARATOR = re.compile(r"[.!?;]+(?=\s|$)")
+_ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|p\.?\s*ex|por ex)\.$", re.IGNORECASE)
+_QUOTE_END = {'"': '"', "“": "”", "‘": "’", "«": "»"}
+_OPEN_QUOTE = re.compile(r'["“‘«]')
 _GLOBAL_HEADINGS = {
     "instructions", "output requirements", "requirements", "task",
     "instruções", "requisitos de saída", "requisitos", "tarefa",
@@ -31,6 +34,7 @@ def split_clauses(prompt: str) -> list[Clause]:
     clauses = []
     offset = 0
     fence = ""
+    closing_quote = ""
     global_scope = True
     for line in prompt.splitlines(keepends=True):
         line_offset = offset
@@ -49,20 +53,33 @@ def split_clauses(prompt: str) -> list[Clause]:
 
         start = _MARKER.match(line).end()
         content = line[start:].rstrip()
-        heading = _HEADING.match(content)
-        name = (content[heading.end():] if heading else content).rstrip(":").casefold()
-        if name in _GLOBAL_HEADINGS and (heading or content.endswith(":")):
+        boundary = 0
+        if closing_quote:
+            end = content.find(closing_quote)
+            if end < 0:
+                continue
+            boundary = end + 1
+            closing_quote = ""
+        visible = "_" * boundary + _mask_literals(content[boundary:])
+        unclosed = _OPEN_QUOTE.search(visible)
+        if unclosed:
+            closing_quote = _QUOTE_END[unclosed[0]]
+            visible = visible[:unclosed.start()] + "_" * (len(visible) - unclosed.start())
+
+        heading = _HEADING.match(visible)
+        name = (visible[heading.end():] if heading else visible).rstrip(":").casefold()
+        if name in _GLOBAL_HEADINGS and (heading or visible.endswith(":")):
             global_scope = True
             continue
-        if heading or content.endswith(":"):
+        if heading or visible.endswith(":"):
             global_scope = False
-
-        visible = _mask_literals(content)
         segments = []
         boundary = 0
         inside_condition = bool(_CONDITIONAL.match(visible))
         for separator in _SEPARATOR.finditer(visible):
             if inside_condition and ";" in separator[0]:
+                continue
+            if _ABBREVIATION.search(visible, boundary, separator.end()):
                 continue
             segments.append((boundary, separator.end()))
             boundary = separator.end()

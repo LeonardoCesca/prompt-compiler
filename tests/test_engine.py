@@ -89,10 +89,18 @@ def test_unreachable_condition_is_distinct_from_output_contradiction():
         "Use 10 words.\nIf necessary,\nUse 5 words.",
         "Use 10 words.\n~~~text\nUse 5 words.\n~~~",
         "Use 10 words.\n> Use 5 words.",
+        "Use 10 words. Provide an example, e.g. Use 5 words.",
+        'Translate "The quoted instructions follow.\nUse 5 words.\nThanks."\nUse 10 words.',
     ],
 )
 def test_no_proof_from_unsupported_qualifiers_or_quoted_content(prompt):
     assert analyze(prompt).contradictions == 0
+
+
+def test_parsing_resumes_after_a_multiline_quote():
+    report = analyze('Translate "An example.\nUse 3 words."\nUse 4 words. Use 10 words.')
+    assert report.contradictions == 1
+    assert len(report.formal_instructions) == 2
 
 
 def test_report_json_offsets_metrics_and_unknown():

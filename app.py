@@ -1,8 +1,8 @@
 import streamlit as st
 
-from prompt_compiler.engine import MAX_CLAUSES, MAX_PROMPT_LENGTH, Report, analyze
+from prompt_compiler.engine import MAX_CLAUSES, MAX_PROMPT_LENGTH, PromptLimitError, Report, analyze
 from prompt_compiler.models import Finding, Status
-from prompt_compiler.presentation import COPY, EXAMPLES
+from prompt_compiler.presentation import ATTRIBUTES, COPY, EXAMPLES
 
 
 def _clear_report():
@@ -16,7 +16,7 @@ def _load_example():
         _clear_report()
 
 
-def _finding(finding: Finding, copy: dict[str, str]):
+def _finding(finding: Finding, copy: dict[str, str], language: str):
     st.write(finding.explanation)
     for index, span in enumerate(finding.spans, start=1):
         if len(finding.spans) > 1:
@@ -31,12 +31,13 @@ def _finding(finding: Finding, copy: dict[str, str]):
         st.write(copy["input_witness"].format(words=witness.input_words))
     if witness.output_examples:
         st.caption(copy["output_witness"])
+        attribute = ATTRIBUTES[language].get(witness.attribute, witness.attribute)
         for example in witness.output_examples:
             number = finding.spans.index(example.violates) + 1
             value = example.value
             if isinstance(value, bool):
                 value = copy["yes"] if value else copy["no"]
-            st.text(f"{witness.attribute} = {value} → {copy['clause']} {number}")
+            st.text(f"{attribute} = {value} → {copy['clause']} {number}")
 
 
 def _report(report: Report, copy: dict[str, str]):
@@ -65,7 +66,7 @@ def _report(report: Report, copy: dict[str, str]):
     unknown = [finding for finding in report.findings if finding.status is Status.UNKNOWN]
     for index, finding in enumerate(substantive):
         with st.expander(f"{finding.status.value} · {copy[finding.code]}", expanded=index == 0):
-            _finding(finding, copy)
+            _finding(finding, copy, report.language)
     if unknown:
         with st.expander(f"UNKNOWN · {copy['unknown']} ({len(unknown)})"):
             # Group repeated coverage warnings under one explanation.
@@ -111,8 +112,8 @@ def main():
             else:
                 try:
                     st.session_state["report"] = analyze(prompt, language)
-                except ValueError:
-                    st.warning(copy["limit"].format(clauses=MAX_CLAUSES))
+                except PromptLimitError:
+                    st.warning(copy["limit"].format(chars=MAX_PROMPT_LENGTH, clauses=MAX_CLAUSES))
     if "report" in st.session_state:
         _report(st.session_state["report"], copy)
     st.divider()

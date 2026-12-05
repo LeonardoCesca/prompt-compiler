@@ -13,6 +13,15 @@ EXAMPLES = {
     ),
 }
 
+ATTRIBUTES = {
+    "en": {"bullet_points": "bullet points", "format": "output format"},
+    "pt": {
+        "words": "palavras", "characters": "caracteres", "sentences": "frases",
+        "paragraphs": "parágrafos", "bullet_points": "tópicos",
+        "format": "formato de saída", "citations": "citações", "examples": "exemplos",
+    },
+}
+
 COPY = {
     "en": {
         "intro": "Find ambiguous instructions and prove conflicts in English or Portuguese prompts.",
@@ -22,7 +31,7 @@ COPY = {
         "placeholder": "Write or paste the instructions you want to check…",
         "analyze": "Analyze Prompt",
         "empty": "Enter a prompt to analyze.",
-        "limit": "This prompt exceeds the analysis limit of {clauses} clauses. Shorten it and try again.",
+        "limit": "Shorten the prompt to at most {chars} characters and {clauses} clauses.",
         "diagnosis": "Diagnosis",
         "download": "Download JSON",
         "score": "Prompt Quality Score",
@@ -62,7 +71,7 @@ COPY = {
         "placeholder": "Escreva ou cole as instruções que deseja verificar…",
         "analyze": "Analisar prompt",
         "empty": "Digite um prompt para analisar.",
-        "limit": "O prompt excede o limite de {clauses} cláusulas. Reduza o texto e tente novamente.",
+        "limit": "Reduza o prompt para até {chars} caracteres e {clauses} cláusulas.",
         "diagnosis": "Diagnóstico",
         "download": "Baixar JSON",
         "score": "Pontuação de qualidade",

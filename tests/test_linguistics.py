@@ -21,6 +21,8 @@ from prompt_compiler.source import split_clauses
         ("List three examples. Summarize them as shown above.", "en", set()),
         ("If necessary, then.", "en", {"incomplete_conditional"}),
         ("If needed write a second paragraph.", "en", set()),
+        ("If the input has 5 words write 9 words.", "en", set()),
+        ("Se a entrada tiver exatamente 8 palavras, use 15 palavras.", "pt", set()),
         ("If necessary,\nUse a formal tone.", "en", set()),
         ("Do not keep it brief.", "en", set()),
     ],

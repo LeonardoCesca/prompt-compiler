@@ -40,7 +40,7 @@
     ]
   },
   "incomplete_conditional": {
-    "pattern": "^(?:(?:if\\s+[^,?!;]+(?:,\\s*(?:then)?|\\s+then)|se\\s+[^,?!;]+(?:,\\s*(?:então)?|\\s+então))|if (?:needed|necessary|applicable|(?:the )?input (?:has|contains) [^\\s]+(?:\\s+[^\\s]+){0,4} words?)|se (?:necessário|necessária|aplicável|(?:a )?entrada (?:tem|tiver|contiver) [^\\s]+(?:\\s+[^\\s]+){0,4} palavras?))\\s*[.!]?$",
+    "pattern": "^(?:if\\s+[^,?!;]+(?:,\\s*(?:then)?|\\s+then)|se\\s+[^,?!;]+(?:,\\s*(?:então)?|\\s+então)|if (?:needed|necessary|applicable|(?:the )?input (?:has|contains) (?:(?:at (?:least|most)|more than|fewer than|less than|exactly) )?-?\\d+ words?)|se (?:necessário|necessária|aplicável|(?:a )?entrada (?:tem|tiver|contiver) (?:(?:no (?:mínimo|máximo)|pelo menos|mais de|menos de|exatamente) )?-?\\d+ palavras?))\\s*[.!]?$",
     "en": [
       "The condition has no explicit consequent in this clause.",
       "Add the action that must happen when the condition holds."
