@@ -99,7 +99,7 @@ def render_graph(report: Report, finding: FindingView | None, copy):
         chosen = finding.id if finding and finding.id in nodes else view[0].id
     selected = st.selectbox(copy["node"], list(nodes), index=list(nodes).index(chosen),
                             format_func=lambda identifier: f"{nodes[identifier].label} · {nodes[identifier].kind}",
-                            key=f"node-{report.metadata.input_hash[:8]}-{chosen}")
+                            key=f"node-{report.metadata.input_hash[:8]}-{chosen}", filter_mode=None)
     nearby = [edge for edge in graph.edges if selected in {edge.source, edge.target}]
     ids = set(nodes[selected].instruction_ids) | {edge.instruction_id for edge in nearby if edge.instruction_id}
     with st.expander(copy["edges"]):

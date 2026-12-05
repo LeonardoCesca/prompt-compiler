@@ -35,7 +35,7 @@ def findings_panel(report, copy, locale):
     labels = {finding.id: f"{finding.id} · {finding.classification} · {copy[finding.category.lower()]}"
               for finding in report.findings}
     selected = st.selectbox(copy["selected"], list(labels), format_func=labels.get,
-                            key=f"finding-{report.metadata.input_hash[:12]}")
+                            key=f"finding-{report.metadata.input_hash[:12]}", filter_mode=None)
     finding = next(finding for finding in report.findings if finding.id == selected)
     explanation, _, _ = describe(finding.category.lower(), locale)
     st.write(explanation)
@@ -124,7 +124,7 @@ def scenario_panel(report, copy):
             return
         st.caption(copy["scenario_help"])
         prefix = report.metadata.input_hash[:10]
-        scope = st.selectbox(copy["scope"], available, key=f"scenario-scope-{prefix}")
+        scope = st.selectbox(copy["scope"], available, key=f"scenario-scope-{prefix}", filter_mode=None)
         with st.form(f"scenario-{scope}-{prefix}"):
             assignments = {}
             for variable in scopes[scope]:
@@ -269,7 +269,7 @@ def reliability_panel(copy):
     if hardening.get("engine_version") == ENGINE_VERSION and hardening.get("grammar_hash") == GRAMMAR_HASH:
         st.caption(f"{copy['quality_gate']} · {hardening['quality_gate']['classification']}")
         choice = st.selectbox(copy["evaluation_corpus"], ("independent", "public", "historical"),
-                              format_func=lambda name: copy[f"corpus_{name}"], key="evaluation-corpus")
+                              format_func=lambda name: copy[f"corpus_{name}"], key="evaluation-corpus", filter_mode=None)
         results = hardening["prompts"][choice]
     else:
         file = directory / "published.json"

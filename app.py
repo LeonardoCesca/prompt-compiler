@@ -128,10 +128,13 @@ def _compile(prompt, language, copy, locale):
 def main():
     st.set_page_config(page_title="Prompt Compiler", layout="wide")
     st.html("<style>" + (_UI / "workbench.css").read_text(encoding="utf-8") + "</style>")
+    selectboxes = (_UI / "selectboxes.js").read_text(encoding="utf-8")
     with st.container(key="pc_header"):
         brand, language_switch, github = st.columns([5, 1.7, 1], vertical_alignment="center")
-        brand.html(f'<div class="pc-brand">{_TERMINAL}<span>PROMPT.COMPILER</span></div>')
-        locale = language_switch.selectbox("Interface", list(_LANGUAGES), format_func=_LANGUAGES.get, key="locale")
+        brand.html(f'<div class="pc-brand">{_TERMINAL}<span>PROMPT.COMPILER</span></div><script>{selectboxes}</script>',
+                   unsafe_allow_javascript=True)
+        locale = language_switch.selectbox("Interface", list(_LANGUAGES), format_func=_LANGUAGES.get,
+                                           key="locale", filter_mode=None)
         github.html(f'<a class="pc-github" href="{GITHUB}">GitHub ↗</a>')
     copy = _COPY[locale]
     st.html(f'<div class="pc-hero"><h1>Good prompts are engineered.</h1>'
@@ -150,9 +153,10 @@ def main():
         gallery, selector = st.columns([1.25, 1])
         gallery.selectbox(copy["example"], list(EXAMPLES), index=None, placeholder=copy["choose_example"],
                           format_func=lambda key: f"{EXAMPLES[key].title} ({EXAMPLES[key].language.upper()})",
-                          on_change=_example, key="example")
+                          on_change=_example, key="example", filter_mode=None)
         grammars = {"auto": copy["auto"], **_LANGUAGES}
-        language = selector.selectbox(copy["grammar"], list(grammars), format_func=grammars.get, key="grammar")
+        language = selector.selectbox(copy["grammar"], list(grammars), format_func=grammars.get,
+                                      key="grammar", filter_mode=None)
         submitted = _editor(copy, finding)
         if submitted is not None:
             _compile(submitted, language, copy, locale)

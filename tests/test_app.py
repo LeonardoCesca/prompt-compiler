@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from streamlit.proto.SelectWidgetFilterMode_pb2 import FILTER_MODE_NONE
 from streamlit.testing.v1 import AppTest
 
 from prompt_compiler.engine import analyze
@@ -17,6 +18,7 @@ def test_example_compilation_and_exports():
     assert "If C, do not execute D." in app.text_area(key="native_prompt").value
     app.button(key="compile-native").click().run()
     assert not app.exception
+    assert all(select.proto.filter_mode == FILTER_MODE_NONE for select in app.selectbox)
     assert {metric.label: metric.value for metric in app.metric} == {
         "Proven conflicts": "1", "Unknown instructions": "0", "Suspected issues": "0", "Formal coverage": "4/4",
     }
