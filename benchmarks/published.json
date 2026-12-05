@@ -1,0 +1,628 @@
+{
+  "engine_version": "2.0.0",
+  "grammar_hash": "4a290ee4cfd399e87bc2fce5a2595910074a0a45efde36b0142fec59f7512da7",
+  "rules_hash": "2246d879f6bf006455b38b8beb5cde7d385e82df5f078c33473296569ba6ad38",
+  "environment": {
+    "python": "3.12.0",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "development": {
+    "groups": {
+      "all": {
+        "prompts": 64,
+        "prompt_level": {
+          "tp": 28,
+          "fp": 0,
+          "tn": 28,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.7777777777777778,
+          "f1_score": 0.875,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.2222222222222222
+        },
+        "category_level_micro": {
+          "tp": 30,
+          "fp": 0,
+          "tn": 346,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.7894736842105263,
+          "f1_score": 0.8823529411764706,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.21052631578947367
+        },
+        "linguistic_micro": {
+          "tp": 12,
+          "fp": 0,
+          "tn": 114,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1_score": 0.9230769230769231,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.14285714285714285
+        },
+        "verification_micro": {
+          "tp": 18,
+          "fp": 0,
+          "tn": 232,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1_score": 0.8571428571428571,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.25
+        },
+        "formal_instructions": 58,
+        "total_instructions": 105,
+        "formal_coverage": 0.5523809523809524,
+        "unknown_instructions": 47,
+        "unknown_rate": 0.44761904761904764,
+        "stable_reports": 64,
+        "completed_reports": 64,
+        "stability_rate": 1.0,
+        "latency_ms": {
+          "p50": 6.716,
+          "p95": 20.224
+        }
+      },
+      "en": {
+        "prompts": 32,
+        "prompt_level": {
+          "tp": 14,
+          "fp": 0,
+          "tn": 14,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.7777777777777778,
+          "f1_score": 0.875,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.2222222222222222
+        },
+        "category_level_micro": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 173,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.7894736842105263,
+          "f1_score": 0.8823529411764706,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.21052631578947367
+        },
+        "linguistic_micro": {
+          "tp": 6,
+          "fp": 0,
+          "tn": 57,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1_score": 0.9230769230769231,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.14285714285714285
+        },
+        "verification_micro": {
+          "tp": 9,
+          "fp": 0,
+          "tn": 116,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1_score": 0.8571428571428571,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.25
+        },
+        "formal_instructions": 29,
+        "total_instructions": 53,
+        "formal_coverage": 0.5471698113207547,
+        "unknown_instructions": 24,
+        "unknown_rate": 0.4528301886792453,
+        "stable_reports": 32,
+        "completed_reports": 32,
+        "stability_rate": 1.0,
+        "latency_ms": {
+          "p50": 7.188,
+          "p95": 23.491
+        }
+      },
+      "pt": {
+        "prompts": 32,
+        "prompt_level": {
+          "tp": 14,
+          "fp": 0,
+          "tn": 14,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.7777777777777778,
+          "f1_score": 0.875,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.2222222222222222
+        },
+        "category_level_micro": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 173,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.7894736842105263,
+          "f1_score": 0.8823529411764706,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.21052631578947367
+        },
+        "linguistic_micro": {
+          "tp": 6,
+          "fp": 0,
+          "tn": 57,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1_score": 0.9230769230769231,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.14285714285714285
+        },
+        "verification_micro": {
+          "tp": 9,
+          "fp": 0,
+          "tn": 116,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1_score": 0.8571428571428571,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.25
+        },
+        "formal_instructions": 29,
+        "total_instructions": 52,
+        "formal_coverage": 0.5576923076923077,
+        "unknown_instructions": 23,
+        "unknown_rate": 0.4423076923076923,
+        "stable_reports": 32,
+        "completed_reports": 32,
+        "stability_rate": 1.0,
+        "latency_ms": {
+          "p50": 6.612,
+          "p95": 20.224
+        }
+      }
+    },
+    "mismatches": [
+      {
+        "id": "en-15",
+        "expected": [
+          "contradiction"
+        ],
+        "predicted": []
+      },
+      {
+        "id": "en-16",
+        "expected": [
+          "ambiguity"
+        ],
+        "predicted": []
+      },
+      {
+        "id": "en-17",
+        "expected": [
+          "contradiction"
+        ],
+        "predicted": []
+      },
+      {
+        "id": "en-18",
+        "expected": [
+          "contradiction"
+        ],
+        "predicted": []
+      },
+      {
+        "id": "pt-15",
+        "expected": [
+          "contradiction"
+        ],
+        "predicted": []
+      },
+      {
+        "id": "pt-16",
+        "expected": [
+          "ambiguity"
+        ],
+        "predicted": []
+      },
+      {
+        "id": "pt-17",
+        "expected": [
+          "contradiction"
+        ],
+        "predicted": []
+      },
+      {
+        "id": "pt-18",
+        "expected": [
+          "contradiction"
+        ],
+        "predicted": []
+      }
+    ]
+  },
+  "holdout": {
+    "groups": {
+      "all": {
+        "prompts": 60,
+        "prompt_level": {
+          "tp": 36,
+          "fp": 0,
+          "tn": 22,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.9473684210526315,
+          "f1_score": 0.972972972972973,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.05263157894736842
+        },
+        "category_level_micro": {
+          "tp": 36,
+          "fp": 0,
+          "tn": 322,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.9473684210526315,
+          "f1_score": 0.972972972972973,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.05263157894736842
+        },
+        "linguistic_micro": {
+          "tp": 10,
+          "fp": 0,
+          "tn": 110,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "verification_micro": {
+          "tp": 26,
+          "fp": 0,
+          "tn": 212,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.9285714285714286,
+          "f1_score": 0.9629629629629629,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.07142857142857142
+        },
+        "formal_instructions": 105,
+        "total_instructions": 132,
+        "formal_coverage": 0.7954545454545454,
+        "unknown_instructions": 27,
+        "unknown_rate": 0.20454545454545456,
+        "stable_reports": 60,
+        "completed_reports": 60,
+        "stability_rate": 1.0,
+        "latency_ms": {
+          "p50": 12.266,
+          "p95": 22.767
+        }
+      },
+      "en": {
+        "prompts": 30,
+        "prompt_level": {
+          "tp": 18,
+          "fp": 0,
+          "tn": 11,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9473684210526315,
+          "f1_score": 0.972972972972973,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.05263157894736842
+        },
+        "category_level_micro": {
+          "tp": 18,
+          "fp": 0,
+          "tn": 161,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9473684210526315,
+          "f1_score": 0.972972972972973,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.05263157894736842
+        },
+        "linguistic_micro": {
+          "tp": 5,
+          "fp": 0,
+          "tn": 55,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "verification_micro": {
+          "tp": 13,
+          "fp": 0,
+          "tn": 106,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9285714285714286,
+          "f1_score": 0.9629629629629629,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.07142857142857142
+        },
+        "formal_instructions": 53,
+        "total_instructions": 66,
+        "formal_coverage": 0.803030303030303,
+        "unknown_instructions": 13,
+        "unknown_rate": 0.19696969696969696,
+        "stable_reports": 30,
+        "completed_reports": 30,
+        "stability_rate": 1.0,
+        "latency_ms": {
+          "p50": 12.267,
+          "p95": 23.212
+        }
+      },
+      "pt": {
+        "prompts": 30,
+        "prompt_level": {
+          "tp": 18,
+          "fp": 0,
+          "tn": 11,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9473684210526315,
+          "f1_score": 0.972972972972973,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.05263157894736842
+        },
+        "category_level_micro": {
+          "tp": 18,
+          "fp": 0,
+          "tn": 161,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9473684210526315,
+          "f1_score": 0.972972972972973,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.05263157894736842
+        },
+        "linguistic_micro": {
+          "tp": 5,
+          "fp": 0,
+          "tn": 55,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "verification_micro": {
+          "tp": 13,
+          "fp": 0,
+          "tn": 106,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9285714285714286,
+          "f1_score": 0.9629629629629629,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.07142857142857142
+        },
+        "formal_instructions": 52,
+        "total_instructions": 66,
+        "formal_coverage": 0.7878787878787878,
+        "unknown_instructions": 14,
+        "unknown_rate": 0.21212121212121213,
+        "stable_reports": 30,
+        "completed_reports": 30,
+        "stability_rate": 1.0,
+        "latency_ms": {
+          "p50": 11.646,
+          "p95": 22.767
+        }
+      }
+    },
+    "mismatches": [
+      {
+        "id": "en-21",
+        "expected": [
+          "contradiction"
+        ],
+        "predicted": []
+      },
+      {
+        "id": "pt-21",
+        "expected": [
+          "contradiction"
+        ],
+        "predicted": []
+      }
+    ]
+  },
+  "regression": {
+    "groups": {
+      "all": {
+        "prompts": 8,
+        "prompt_level": {
+          "tp": 2,
+          "fp": 0,
+          "tn": 6,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "category_level_micro": {
+          "tp": 2,
+          "fp": 0,
+          "tn": 46,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "linguistic_micro": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1_score": null,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": null
+        },
+        "verification_micro": {
+          "tp": 2,
+          "fp": 0,
+          "tn": 30,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "formal_instructions": 15,
+        "total_instructions": 18,
+        "formal_coverage": 0.8333333333333334,
+        "unknown_instructions": 3,
+        "unknown_rate": 0.16666666666666666,
+        "stable_reports": 8,
+        "completed_reports": 8,
+        "stability_rate": 1.0,
+        "latency_ms": {
+          "p50": 9.651,
+          "p95": 23.162
+        }
+      },
+      "en": {
+        "prompts": 4,
+        "prompt_level": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 3,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "category_level_micro": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 23,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "linguistic_micro": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1_score": null,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": null
+        },
+        "verification_micro": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 15,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "formal_instructions": 8,
+        "total_instructions": 9,
+        "formal_coverage": 0.8888888888888888,
+        "unknown_instructions": 1,
+        "unknown_rate": 0.1111111111111111,
+        "stable_reports": 4,
+        "completed_reports": 4,
+        "stability_rate": 1.0,
+        "latency_ms": {
+          "p50": 9.651,
+          "p95": 21.663
+        }
+      },
+      "pt": {
+        "prompts": 4,
+        "prompt_level": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 3,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "category_level_micro": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 23,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "linguistic_micro": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1_score": null,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": null
+        },
+        "verification_micro": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 15,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        },
+        "formal_instructions": 7,
+        "total_instructions": 9,
+        "formal_coverage": 0.7777777777777778,
+        "unknown_instructions": 2,
+        "unknown_rate": 0.2222222222222222,
+        "stable_reports": 4,
+        "completed_reports": 4,
+        "stability_rate": 1.0,
+        "latency_ms": {
+          "p50": 10.794,
+          "p95": 23.162
+        }
+      }
+    },
+    "mismatches": []
+  }
+}
