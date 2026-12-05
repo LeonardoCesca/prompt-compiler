@@ -44,7 +44,7 @@
 {"id":"ind-en-44","language":"en","labels":[],"prompt":"Use exactly 3 sentences in the caption and 5 in the body."}
 {"id":"ind-en-45","language":"en","labels":["contradiction"],"prompt":"If the report is critical, use at least 42 words. If the report is public, use at most 30 words."}
 {"id":"ind-en-46","language":"en","labels":[],"prompt":"List one candidate for each of the four positions. Explain your selection for each position in a sentence."}
-{"id":"ind-en-47","language":"en","labels":["semantic_conflict"],"prompt":"Use a formal tone. Use an informal tone."}
+{"id":"ind-en-47","language":"en","labels":["semantic_conflict"],"prompt":"Maintain a chatty tone throughout the glossary. Each entry must use a strictly formal register."}
 {"id":"ind-en-48","language":"en","labels":[],"prompt":"Context Q is boolean. Assume not Q. Execute M only if Q."}
 {"id":"ind-en-49","language":"en","labels":["contradiction"],"prompt":"Output exactly one column. The output table must contain two different columns."}
 {"id":"ind-en-50","language":"en","labels":[],"prompt":"Use exactly 0 bullet points. Do not include links. Always return plain text."}
@@ -80,7 +80,7 @@
 {"id":"ind-pt-30","language":"pt","labels":["contradiction"],"prompt":"Decisão saldo é inteiro. Exija saldo >= 4. Exija saldo != 4. Exija saldo <= 4."}
 {"id":"ind-pt-31","language":"pt","labels":[],"prompt":"Compare os preços em reais e indique o menor preço junto da respectiva loja."}
 {"id":"ind-pt-32","language":"pt","labels":["contradiction"],"prompt":"Se o relatório for público, use no máximo 4 frases. Se o relatório for crítico, use pelo menos 6 frases."}
-{"id":"ind-pt-33","language":"pt","labels":["semantic_conflict"],"prompt":"Use um tom formal. Adote um tom informal."}
+{"id":"ind-pt-33","language":"pt","labels":["semantic_conflict"],"prompt":"Mantenha toda a descrição em registro coloquial. Até a última frase precisa obedecer a um registro estritamente solene."}
 {"id":"ind-pt-34","language":"pt","labels":[],"prompt":"Inclua exatamente dois exemplos: um para cadastro e outro para cancelamento."}
 {"id":"ind-pt-35","language":"pt","labels":["contradiction"],"prompt":"Apresente a lista apenas em português. Toda a mesma lista deve ser escrita exclusivamente em italiano."}
 {"id":"ind-pt-36","language":"pt","labels":[],"prompt":"Amostras de saída são apenas citações. Traduza «Use 7 parágrafos.» para inglês."}
