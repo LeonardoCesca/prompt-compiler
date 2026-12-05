@@ -1,0 +1,16 @@
+{
+  "prompts": 100,
+  "source_counts": {
+    "prompts-chat": 80,
+    "anthropic-bedrock-tutorial": 20
+  },
+  "licenses": {
+    "prompts-chat": "CC0-1.0",
+    "anthropic-bedrock-tutorial": "MIT-0"
+  },
+  "revisions": {
+    "prompts-chat": "12468c363fd111361898b0e4a2b02483078f2ce9",
+    "anthropic-bedrock-tutorial": "0d277542e927652da25b0014c9b346723af55881"
+  },
+  "upstream_bytes_verified": true
+}

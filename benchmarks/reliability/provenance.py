@@ -1,3 +1,4 @@
+import argparse
 import ast
 import csv
 import io
@@ -96,5 +97,15 @@ def verify_public(*, online=False):
             "revisions": hashes, "upstream_bytes_verified": online}
 
 
+def main():
+    parser = argparse.ArgumentParser(description="Verify pinned public prompts and license notices against GitHub.")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    verified = json.dumps(verify_public(online=True), indent=2) + "\n"
+    if args.output:
+        args.output.write_text(verified, encoding="utf-8")
+    print(verified, end="")
+
+
 if __name__ == "__main__":
-    print(json.dumps(verify_public(online=True), indent=2))
+    main()

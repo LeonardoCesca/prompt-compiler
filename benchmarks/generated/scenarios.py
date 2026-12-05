@@ -24,12 +24,35 @@ def models(names):
 def truth(expression, values):
     if isinstance(expression, str):
         return values[expression]
+    if not isinstance(expression, tuple):
+        return expression
     opcode, *args = expression
     if opcode == "not":
         return not truth(args[0], values)
     if opcode == "and":
-        return truth(args[0], values) and truth(args[1], values)
-    return truth(args[0], values) or truth(args[1], values)
+        return all(truth(arg, values) for arg in args)
+    if opcode == "or":
+        return any(truth(arg, values) for arg in args)
+    if opcode == "implies":
+        return not truth(args[0], values) or truth(args[1], values)
+    if opcode == "finite_set":
+        return tuple(truth(arg, values) for arg in args)
+    if opcode == "sum":
+        return sum(truth(args[0], values))
+    left, right = (truth(arg, values) for arg in args)
+    if opcode in {"eq", "iff"}:
+        return left == right
+    if opcode == "ne":
+        return left != right
+    if opcode == "gt":
+        return left > right
+    if opcode == "ge":
+        return left >= right
+    if opcode == "lt":
+        return left < right
+    if opcode == "le":
+        return left <= right
+    raise ValueError(f"Unsupported oracle operator {opcode}.")
 
 
 def render(expression, language):
