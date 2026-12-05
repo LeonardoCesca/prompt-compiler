@@ -1,0 +1,10 @@
+[
+  {"id":"transitive-pt","language":"pt","labels":["contradiction"],"prompt":"Se A, execute B. Se B, execute C. Se C, não execute D. Se A, execute D."},
+  {"id":"transitive-en","language":"en","labels":["contradiction"],"prompt":"If A, execute B. If B, execute C. If C, do not execute D. If A, execute D."},
+  {"id":"resolved-count-en","language":"en","labels":[],"prompt":"Include a few examples: use exactly three, one per category."},
+  {"id":"resolved-count-pt","language":"pt","labels":[],"prompt":"Inclua alguns exemplos: use exatamente dois, um por categoria."},
+  {"id":"weak-modal-en","language":"en","labels":[],"prompt":"Include links. Should omit links."},
+  {"id":"weak-modal-pt","language":"pt","labels":[],"prompt":"Inclua links. Deveria omitir links."},
+  {"id":"exception-en","language":"en","labels":[],"prompt":"Always return JSON, except when an error occurs. When an error occurs, return plain text."},
+  {"id":"exception-pt","language":"pt","labels":[],"prompt":"Sempre retorne JSON, exceto quando ocorrer um erro. Quando ocorrer um erro, retorne texto."}
+]

@@ -1,0 +1,17 @@
+{
+  "commit": "61ab59a",
+  "dataset": "development/cases.json",
+  "prompts": 64,
+  "tests_passed": 46,
+  "prompt_level": {
+    "tp": 28, "fp": 2, "tn": 26, "fn": 8,
+    "precision": 0.9333333333333333,
+    "recall": 0.7777777777777778,
+    "f1_score": 0.8484848484848485,
+    "false_positive_rate": 0.07142857142857142,
+    "false_negative_rate": 0.2222222222222222
+  },
+  "formal_clauses": 58,
+  "total_clauses": 105,
+  "formal_coverage": 0.5523809523809524
+}
