@@ -1,4 +1,8 @@
 {
+  "undefined_criterion": {
+    "en": ["The instruction asks for relevant problems without defining relevance here.", "State which measurable criteria determine relevance."],
+    "pt": ["A instrução pede problemas relevantes sem definir o critério de relevância.", "Indique os critérios mensuráveis que determinam a relevância."]
+  },
   "vague_language": {
     "phrases": [
       "as soon as possible", "as much as possible", "whatever is appropriate",

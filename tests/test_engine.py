@@ -4,7 +4,6 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from prompt_compiler.engine import MAX_PROMPT_LENGTH, analyze
-from prompt_compiler.formal import Interval
 from prompt_compiler.models import Status
 
 
@@ -24,13 +23,13 @@ from prompt_compiler.models import Status
 def test_z3_proves_direct_conflicts(prompt, attribute):
     report = analyze(prompt)
     assert report.coverage == 1
-    assert report.contradictions == 1
+    assert report.summary.proven_conflicts == 1
     finding, = report.findings
-    assert finding.status is Status.PROVEN
-    assert finding.counterexample.attribute == attribute
-    assert finding.counterexample.input_words is None
-    assert len(finding.counterexample.output_examples) == len(finding.spans)
-    assert len({item.value for item in finding.counterexample.output_examples}) == len(finding.spans)
+    assert finding.classification is Status.PROVEN
+    assert finding.verification.result == "UNSAT"
+    assert finding.verification.context_witness is None
+    assert all(f"output.{attribute}" in item.expression for item in finding.verification.constraints)
+    assert finding.verification.unsat_core == finding.instruction_ids
 
 
 def test_conditional_overlap_has_a_witness_and_only_relevant_evidence():
@@ -41,21 +40,17 @@ def test_conditional_overlap_has_a_witness_and_only_relevant_evidence():
     )
     report = analyze(prompt)
     finding, = report.findings
-    assert finding.code == "conditional_conflict"
-    assert finding.counterexample.input_words == 51
-    assert len(finding.spans) == 2
-    assert [example.violates for example in finding.counterexample.output_examples] == list(finding.spans)
-    by_value = {example.violates.text: example.value for example in finding.counterexample.output_examples}
-    assert by_value[finding.spans[0].text] >= 20
-    assert by_value[finding.spans[1].text] <= 10
+    assert finding.category == "CONDITIONAL_CONFLICT"
+    assert finding.verification.context_witness == {"input.words": 51}
+    assert finding.instruction_ids == ("I002", "I003")
 
 
 def test_conditional_conflicts_with_global_requirement_in_portuguese():
     report = analyze("Use no máximo 12 palavras. Se a entrada tiver pelo menos 50 palavras, escreva 15 palavras.", "pt")
     finding, = report.findings
-    assert finding.code == "conditional_conflict"
-    assert finding.counterexample.input_words == 50
-    assert "O Z3 encontrou" in finding.explanation
+    assert finding.category == "CONDITIONAL_CONFLICT"
+    assert finding.verification.context_witness == {"input.words": 50}
+    assert "contexto indicado" in finding.explanation
 
 
 def test_disjoint_conditions_and_distinct_attributes_can_coexist():
@@ -71,10 +66,10 @@ def test_disjoint_conditions_and_distinct_attributes_can_coexist():
 def test_unreachable_condition_is_distinct_from_output_contradiction():
     report = analyze("If the input contains fewer than 0 words, use 2 words. Use 8 words.")
     finding, = report.findings
-    assert finding.code == "unreachable_condition"
-    assert finding.status is Status.PROVEN
-    assert report.contradictions == 0
-    assert finding.counterexample is None
+    assert finding.category == "UNREACHABLE_CONDITION"
+    assert finding.classification is Status.PROVEN
+    assert report.summary.proven_conflicts == 0
+    assert finding.verification.context_witness is None
 
 
 @pytest.mark.parametrize(
@@ -94,31 +89,29 @@ def test_unreachable_condition_is_distinct_from_output_contradiction():
     ],
 )
 def test_no_proof_from_unsupported_qualifiers_or_quoted_content(prompt):
-    assert analyze(prompt).contradictions == 0
+    assert analyze(prompt).summary.proven_conflicts == 0
 
 
 def test_parsing_resumes_after_a_multiline_quote():
     report = analyze('Translate "An example.\nUse 3 words."\nUse 4 words. Use 10 words.')
-    assert report.contradictions == 1
-    assert len(report.formal_instructions) == 2
+    assert report.summary.proven_conflicts == 1
+    assert report.summary.formalized_instructions == 2
 
 
 def test_report_json_offsets_metrics_and_unknown():
     prompt = "Explique o tema. Seja breve.\n- Use no máximo 30 palavras."
     report = analyze(prompt, "pt")
     data = json.loads(report.to_json())
-    assert data["schema_version"] == 1
-    assert data["metrics"] == {
-        "prompt_quality_score": 72,
-        "formal_coverage": 1 / 3,
-        "ambiguities": 1,
-        "proven_contradictions": 0,
-    }
-    instruction, = report.formal_instructions
-    assert instruction.output.requirement == Interval(None, 30)
-    assert len([finding for finding in report.findings if finding.status is Status.UNKNOWN]) == 2
+    assert data["schema_version"] == 2
+    assert data["summary"]["formal_coverage"] == 1 / 3
+    assert data["summary"]["suspected_findings"] == 1
+    assert data["summary"]["proven_conflicts"] == 0
+    assert report.instructions[-1].semantic.constraint.structure() == (
+        "le", None, (("ref", "output.words", ()), ("number", "30", ())),
+    )
+    assert report.unknown_instructions == ("I001", "I002")
     for finding in data["findings"]:
-        for span in finding["spans"]:
+        for span in finding["evidence"]:
             assert prompt[span["start"]:span["end"]] == span["text"]
 
 
@@ -134,7 +127,6 @@ def test_report_is_deterministic_across_sessions():
 
 def test_empty_input_and_analysis_limits():
     assert analyze(" \n").coverage is None
-    assert analyze(" \n").quality_score is None
     with pytest.raises(ValueError, match="prompt length"):
         analyze(" " * (MAX_PROMPT_LENGTH + 1))
     with pytest.raises(ValueError, match="analyzed clauses"):

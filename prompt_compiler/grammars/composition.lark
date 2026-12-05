@@ -37,6 +37,8 @@ completeness: _COMPLETE "[" names "]"
       | report_property
       | problem_property
       | _ERROR                        -> error
+      | _TRUE                         -> true
+      | _FALSE                        -> false
       | NAME                          -> atom
 
 report_property: _REPORT property

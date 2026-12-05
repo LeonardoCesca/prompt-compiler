@@ -1,5 +1,16 @@
+import re
 from dataclasses import dataclass
 from enum import StrEnum
+
+_LINE_BREAK = re.compile(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]")
+
+
+def _position(text, ending):
+    count, last = 0, 0
+    for match in _LINE_BREAK.finditer(text, 0, ending):
+        count += 1
+        last = match.end()
+    return count, last
 
 
 class Status(StrEnum):
@@ -19,27 +30,13 @@ class Span:
 
     @classmethod
     def from_text(cls, prompt: str, start: int, end: int) -> "Span":
-        return cls(start, end, prompt[start:end], prompt.count("\n", 0, start) + 1,
-                   start - prompt.rfind("\n", 0, start))
+        lines, ending = _position(prompt, start)
+        return cls(start, end, prompt[start:end], lines + 1, start - ending + 1)
 
     def slice(self, start: int, end: int) -> "Span":
-        prefix = self.text[:start]
-        lines = prefix.count("\n")
-        column = start - prefix.rfind("\n") if lines else self.column + start
+        lines, ending = _position(self.text, start)
+        column = start - ending + 1 if lines else self.column + start
         return Span(self.start + start, self.start + end, self.text[start:end], self.line + lines, column)
-
-
-@dataclass(frozen=True)
-class OutputExample:
-    value: int | str | bool
-    violates: Span
-
-
-@dataclass(frozen=True)
-class Counterexample:
-    attribute: str
-    input_words: int | None
-    output_examples: tuple[OutputExample, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -50,4 +47,3 @@ class Finding:
     spans: tuple[Span, ...]
     explanation: str
     suggestion: str
-    counterexample: Counterexample | None = None

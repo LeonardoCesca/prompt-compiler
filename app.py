@@ -1,121 +1,172 @@
+import json
+from hashlib import sha256
+from html import escape
+from pathlib import Path
+
 import streamlit as st
 
-from prompt_compiler.engine import MAX_CLAUSES, MAX_PROMPT_LENGTH, PromptLimitError, Report, analyze
-from prompt_compiler.models import Finding, Status
-from prompt_compiler.presentation import ATTRIBUTES, COPY, EXAMPLES
+from prompt_compiler.engine import MAX_CLAUSES, MAX_PROMPT_LENGTH, PromptLimitError, analyze
+from ui.examples import EXAMPLES
+from ui.graph import render_graph
+from ui.workbench import (
+    GITHUB,
+    comparison_panel,
+    coverage_panel,
+    export_panel,
+    findings_panel,
+    proof_panel,
+    reliability_panel,
+    scenario_panel,
+)
+
+_UI = Path(__file__).with_name("ui")
+_COPY = {locale: json.loads((_UI / "locales" / f"{locale}.json").read_text(encoding="utf-8"))
+         for locale in ("en", "pt")}
+_LANGUAGES = {"en": "EN · English", "pt": "PT · Português"}
+# Terminal icon from the ISC-licensed Lucide icon set.
+_TERMINAL = (
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>'
+)
 
 
-def _clear_report():
-    st.session_state.pop("report", None)
+def _set_draft(value):
+    st.session_state["draft"] = value
+    st.session_state["native_prompt"] = value
 
 
-def _load_example():
-    example = st.session_state["example"]
-    if example is not None:
-        st.session_state["prompt"] = EXAMPLES[example]
-        _clear_report()
+def _example():
+    key = st.session_state["example"]
+    if key:
+        example = EXAMPLES[key]
+        _set_draft(example.prompt)
+        st.session_state["grammar"] = example.language
 
 
-def _finding(finding: Finding, copy: dict[str, str], language: str):
-    st.write(finding.explanation)
-    for index, span in enumerate(finding.spans, start=1):
-        if len(finding.spans) > 1:
-            st.caption(f"{copy['clause']} {index}")
-        st.code(span.text, language=None, wrap_lines=True)
-    st.markdown(f"**{copy['suggestion']}**")
-    st.write(finding.suggestion)
-    witness = finding.counterexample
-    if witness is None:
+def _native_dirty():
+    st.session_state["draft"] = st.session_state["native_prompt"]
+
+
+def _clear():
+    for key in ("report", "previous", "timeline", "scenario_result"):
+        st.session_state.pop(key, None)
+    _set_draft("")
+
+
+def _editor(copy, finding):
+    draft = st.session_state.get("draft", "")
+    plain = st.toggle(copy["native"], key="native")
+    st.session_state.setdefault("native_prompt", draft)
+    with st.container(key="pc_prompt_workspace"):
+        prompt = st.text_area(copy["prompt"], height=258, placeholder=copy["placeholder"], max_chars=MAX_PROMPT_LENGTH,
+                              on_change=_native_dirty, key="native_prompt")
+        if not plain:
+            lines = sorted({line for span in finding.evidence
+                            for line in range(span.line, span.line + span.text.count("\n") + 1)}) if finding else []
+            line_data = ",".join(map(str, lines))
+            st.html(
+                f'<div data-pc-editor data-lines="{line_data}" data-limit="{MAX_PROMPT_LENGTH}" '
+                f'data-chars="{escape(copy["chars"])}" data-copied="{escape(copy["copied"])}" '
+                f'data-copy-failed="{escape(copy["copy_failed"])}">'
+                f'<button class="pc-copy" type="button">{escape(copy["copy"])}</button>'
+                '<span class="pc-count" aria-live="off"></span></div>'
+                "<script>" + (_UI / "editor.js").read_text(encoding="utf-8") + "</script>",
+                unsafe_allow_javascript=True,
+            )
+        else:
+            st.caption(f"{len(prompt):,} / {MAX_PROMPT_LENGTH:,} {copy['chars']}")
+            if prompt:
+                with st.expander(copy["copy"]):
+                    st.code(prompt, language=None, line_numbers=True, wrap_lines=True)
+    controls = st.columns([2, 1])
+    compiled = controls[0].button(copy["compile"], type="primary", key="compile-native")
+    controls[1].button(copy["clear"], on_click=_clear, key="clear-native")
+    return prompt if compiled else None
+
+
+def _compile(prompt, language, copy, locale):
+    if not prompt.strip():
+        st.warning(copy["empty"])
         return
-    if witness.input_words is not None:
-        st.write(copy["input_witness"].format(words=witness.input_words))
-    if witness.output_examples:
-        st.caption(copy["output_witness"])
-        attribute = ATTRIBUTES[language].get(witness.attribute, witness.attribute)
-        for example in witness.output_examples:
-            number = finding.spans.index(example.violates) + 1
-            value = example.value
-            if isinstance(value, bool):
-                value = copy["yes"] if value else copy["no"]
-            st.text(f"{attribute} = {value} → {copy['clause']} {number}")
+    timeline = []
+    with st.status(copy["timeline"], expanded=True) as status:
+        def advance(stage, state):
+            timeline.append((stage, state))
+            st.text(f"{copy[stage]} · {copy['partial_stage' if state == 'partial' else 'complete']}")
 
-
-def _report(report: Report, copy: dict[str, str]):
-    title, export = st.columns([3, 1], vertical_alignment="center")
-    title.header(copy["diagnosis"])
-    export.download_button(
-        copy["download"], report.to_json(), file_name="prompt-compiler-report.json",
-        mime="application/json", on_click="ignore", width="stretch",
-    )
-    score = f"{report.quality_score}/100" if report.quality_score is not None else "—"
-    coverage = f"{report.coverage:.0%}" if report.coverage is not None else "—"
-    columns = st.columns(4)
-    for column, key, value in zip(
-        columns,
-        ("score", "coverage", "ambiguities", "contradictions"),
-        (score, coverage, report.ambiguities, report.contradictions),
-        strict=True,
-    ):
-        column.metric(copy[key], value, border=True)
-    st.caption(copy["metrics"].format(parsed=len(report.formal_instructions), total=report.clause_count))
-    if not report.clause_count:
-        st.info(copy["no_clauses"])
-    elif not report.findings:
-        st.success(copy["none_found"])
-    substantive = [finding for finding in report.findings if finding.status is not Status.UNKNOWN]
-    unknown = [finding for finding in report.findings if finding.status is Status.UNKNOWN]
-    for index, finding in enumerate(substantive):
-        with st.expander(f"{finding.status.value} · {copy[finding.code]}", expanded=index == 0):
-            _finding(finding, copy, report.language)
-    if unknown:
-        with st.expander(f"UNKNOWN · {copy['unknown']} ({len(unknown)})"):
-            # Group repeated coverage warnings under one explanation.
-            for code in ("unsupported_clause", "verification_incomplete"):
-                matching = [finding for finding in unknown if finding.code == code]
-                if matching:
-                    st.markdown(f"**{copy[code]}**")
-                    st.write(matching[0].explanation)
-                    for finding in matching:
-                        for span in finding.spans:
-                            st.code(span.text, language=None, wrap_lines=True)
-                    st.markdown(f"**{copy['suggestion']}**")
-                    st.write(matching[0].suggestion)
+        try:
+            report = analyze(prompt, language, locale=locale, progress=advance)
+        except PromptLimitError:
+            status.update(state="error")
+            st.warning(copy["limit"].format(chars=MAX_PROMPT_LENGTH, clauses=MAX_CLAUSES))
+            return
+        status.update(state="complete")
+    prior = st.session_state.get("report")
+    if prior and prior.metadata.input_hash != report.metadata.input_hash:
+        st.session_state["previous"] = prior
+    st.session_state["report"] = report
+    st.session_state["timeline"] = timeline
+    st.session_state["draft"] = prompt
+    st.session_state.pop("scenario_result", None)
+    st.rerun()
 
 
 def main():
     st.set_page_config(page_title="Prompt Compiler", layout="wide")
-    st.html(
-        "<style>.stMainBlockContainer { max-width: 70rem; padding-top: 2.5rem; }"
-        "[data-testid='stTextArea'] textarea { font-family: ui-monospace, monospace; }</style>"
-    )
-    title, controls = st.columns([4, 1], vertical_alignment="center")
-    title.title("Prompt Compiler")
-    language = controls.selectbox(
-        "Language / Idioma", ["en", "pt"], format_func={"en": "English", "pt": "Português"}.get,
-        on_change=_clear_report, key="language",
-    )
-    copy = COPY[language]
-    st.write(copy["intro"])
-    with st.container(border=True):
-        st.selectbox(
-            copy["examples"], list(EXAMPLES), index=None, placeholder=copy["select"],
-            on_change=_load_example, key="example",
-        )
-        prompt = st.text_area(
-            copy["prompt"], placeholder=copy["placeholder"], height=230,
-            max_chars=MAX_PROMPT_LENGTH, on_change=_clear_report, key="prompt",
-        )
-        if st.button(copy["analyze"], type="primary", key="analyze"):
-            _clear_report()
-            if not prompt.strip():
-                st.warning(copy["empty"])
-            else:
-                try:
-                    st.session_state["report"] = analyze(prompt, language)
-                except PromptLimitError:
-                    st.warning(copy["limit"].format(chars=MAX_PROMPT_LENGTH, clauses=MAX_CLAUSES))
-    if "report" in st.session_state:
-        _report(st.session_state["report"], copy)
+    st.html("<style>" + (_UI / "workbench.css").read_text(encoding="utf-8") + "</style>")
+    with st.container(key="pc_header"):
+        brand, language_switch, github = st.columns([5, 1.7, 1], vertical_alignment="center")
+        brand.html(f'<div class="pc-brand">{_TERMINAL}<span>PROMPT.COMPILER</span></div>')
+        locale = language_switch.selectbox("Interface", list(_LANGUAGES), format_func=_LANGUAGES.get, key="locale")
+        github.html(f'<a class="pc-github" href="{GITHUB}">GitHub ↗</a>')
+    copy = _COPY[locale]
+    st.html(f'<div class="pc-hero"><h1>Good prompts are engineered.</h1>'
+            f'<p>{copy["value"]}</p><p class="pc-subtitle">{copy["subtitle"]}</p></div>')
+    report = st.session_state.get("report")
+    workspace, diagnostics = st.columns([1.6, 1], gap="large")
+    with diagnostics:
+        st.header(copy["diagnostics"])
+        if report is not None:
+            finding = findings_panel(report, copy, locale)
+        else:
+            finding = None
+            st.caption(copy["waiting"])
+    with workspace:
+        st.header(copy["workspace"])
+        gallery, selector = st.columns([1.25, 1])
+        gallery.selectbox(copy["example"], list(EXAMPLES), index=None, placeholder=copy["choose_example"],
+                          format_func=lambda key: f"{EXAMPLES[key].title} ({EXAMPLES[key].language.upper()})",
+                          on_change=_example, key="example")
+        grammars = {"auto": copy["auto"], **_LANGUAGES}
+        language = selector.selectbox(copy["grammar"], list(grammars), format_func=grammars.get, key="grammar")
+        submitted = _editor(copy, finding)
+        if submitted is not None:
+            _compile(submitted, language, copy, locale)
+        if report is not None:
+            draft_hash = sha256(st.session_state.get("draft", "").encode("utf-8")).hexdigest()
+            if draft_hash != report.metadata.input_hash or language != report.metadata.language:
+                st.caption("Resultado da última compilação." if locale == "pt" else "Showing the last compilation.")
+            with st.expander(copy["timeline"]):
+                for index, (stage, state) in enumerate(st.session_state["timeline"], 1):
+                    st.text(f"{index:02}  {copy[stage]} · {copy['partial_stage' if state == 'partial' else 'complete']}")
+                if any(item.verification and item.verification.reason == "timeout" for item in report.findings):
+                    st.warning(copy["timed_out"])
+        st.caption(copy["privacy"])
+    if report is not None:
+        st.divider()
+        render_graph(report, finding, copy)
+        st.divider()
+        proof, tools = st.columns([1.6, 1], gap="large")
+        with proof:
+            proof_panel(report, finding, copy, locale)
+        with tools:
+            scenario_panel(report, copy)
+            coverage_panel(report, copy, locale)
+            comparison_panel(st.session_state.get("previous"), report, copy)
+            export_panel(report, copy, locale)
+    st.divider()
+    reliability_panel(copy)
     st.divider()
     st.caption("Developed by Leonardo Cesca.")
 

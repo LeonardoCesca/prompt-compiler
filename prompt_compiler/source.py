@@ -4,11 +4,10 @@ from unicodedata import combining, normalize
 
 from .models import Span
 
-
 _FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 _MARKER = re.compile(r"^\s*(?:(?:[-*+]|[0-9]+[.)])\s+)?")
 _HEADING = re.compile(r"^#{1,6}\s+")
-_LITERAL = re.compile(r"`+[^`]*`+|\"[^\"]*\"|“[^”]*”|‘[^’]*’|«[^»]*»|(?<!\w)'[^']*'(?!\w)")
+_LITERAL = re.compile(r"`+[^`]*`+|\"(?:\\.|[^\"\\])*\"|“[^”]*”|‘[^’]*’|«[^»]*»|(?<!\w)'[^']*'(?!\w)")
 _SEPARATOR = re.compile(r"[.!?;]+(?=\s|$)")
 _ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|p\.?\s*ex|por ex)\.$", re.IGNORECASE)
 _QUOTE_END = {'"': '"', "“": "”", "‘": "’", "«": "»"}
@@ -21,6 +20,7 @@ _CONDITIONAL = re.compile(r"^(?:if|when|se|quando|unless|a menos que)\b", re.IGN
 _SCOPE = re.compile(r"^(?:scope|escopo) ([\w-]+):?$", re.IGNORECASE)
 _EXAMPLE = re.compile(r"^(?:examples?|exemplos?|sample(?: input| output)?|entrada de exemplo)\s*:", re.I)
 _TIP = re.compile(r"^(?:otherwise|else|caso contrário|senão|except|exceto)\b", re.I)
+_CONSEQUENT = re.compile(r",\s+\S|(?<!\d),\S|\b(?:then|então)\s+\S", re.I)
 
 
 @dataclass(frozen=True)
@@ -78,6 +78,7 @@ def segment(prompt: str) -> tuple[list[Clause], list[Excluded]]:
     excluded = []
     offset = 0
     fence = ""
+    fence_reason = "code"
     closing_quote = ""
     scope = "response"
     example = False
@@ -89,13 +90,14 @@ def segment(prompt: str) -> tuple[list[Clause], list[Excluded]]:
         line_span = Span.from_text(prompt, line_offset, line_offset + len(line.rstrip("\r\n")))
         delimiter = _FENCE.fullmatch(stripped)
         if fence:
-            excluded.append(Excluded(line_span, "code"))
+            excluded.append(Excluded(line_span, fence_reason))
             if delimiter and delimiter[1].startswith(fence) and not delimiter[2].strip():
                 fence = ""
             continue
         if delimiter:
             fence = delimiter[1]
-            excluded.append(Excluded(line_span, "code"))
+            fence_reason = "json_contract" if delimiter[2].strip().casefold() == "json" else "code"
+            excluded.append(Excluded(line_span, fence_reason))
             continue
         if stripped.startswith(">"):
             excluded.append(Excluded(line_span, "quotation"))
@@ -172,8 +174,11 @@ def segment(prompt: str) -> tuple[list[Clause], list[Excluded]]:
                 previous = clauses[-1]
                 gap = prompt[previous.source.end:source.start]
                 prior = previous.visible.casefold()
-                wraps = gap.isspace() and "\n" in gap and gap.count("\n") == 1
-                continuation = (_CONDITIONAL.match(prior) and prior.endswith((",", " then", " então"))) or (
+                wraps = gap.isspace() and len(gap.splitlines()) == 1 and previous.source.line < source.line
+                condition_open = _CONDITIONAL.match(prior) and (
+                    not _CONSEQUENT.search(prior) or prior.rstrip(".! ").endswith((" then", " então"))
+                )
+                continuation = condition_open or (
                     prior.startswith(("considere ", "define ")) and
                     current.visible.casefold().startswith(("com ", "as ", "como "))
                 )

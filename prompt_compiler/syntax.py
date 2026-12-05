@@ -7,7 +7,6 @@ from lark import Lark, Token, Tree, UnexpectedInput
 from .models import Span
 from .source import Clause, Normalized, normalize_clause
 
-
 GRAMMAR_VERSION = "1.0.0"
 _DIR = Path(__file__).with_name("grammars")
 _COMPOSITION = (_DIR / "composition.lark").read_text(encoding="utf-8")
@@ -123,6 +122,8 @@ class _Builder:
         span = self.span(node)
         if kind == "atom":
             return Expr("ref", span, value=str(parts[0]))
+        if kind in {"true", "false"}:
+            return Expr("boolean", span, value=kind == "true")
         if kind == "coordination":
             operands = [self.expression(child) for child in parts[::2]]
             ops = [_COORDINATION[str(child)] for child in parts[1::2]]
@@ -162,7 +163,8 @@ class _Builder:
             op = str(quantifier.data)
             if len({item.value for item in refs}) != len(refs):
                 raise SyntaxBudget
-            total = Expr("sum", self.span(items), refs)
+            members = Expr("finite_set", self.span(items), refs)
+            total = Expr("sum", self.span(items), (members,))
             if op == "all":
                 return combine("and", span, *refs)
             if op == "none":

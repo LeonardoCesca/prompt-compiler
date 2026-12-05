@@ -25,6 +25,8 @@ _EXECUTE.2: /(?:execute|do|perform)\b/
 _DO_NOT_EXECUTE.3: /(?:do not execute|don't execute|never execute|do not do)\b/
 _REQUIRE.2: /require\b/
 _NOT.2: /not\b/
+_TRUE.2: /true\b/
+_FALSE.2: /false\b/
 AND.2: /and\b/
 OR.2: /or\b/
 _IFF: /if and only if\b/

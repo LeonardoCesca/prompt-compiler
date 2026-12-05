@@ -6,11 +6,12 @@ showErrorDetails = "none"
 toolbarMode = "minimal"
 
 [theme]
-base = "light"
-primaryColor = "#00685D"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F0F5F3"
-textColor = "#142723"
+base = "dark"
+primaryColor = "#C6F65D"
+backgroundColor = "#0B0D10"
+secondaryBackgroundColor = "#12161C"
+textColor = "#F2F4F7"
 font = "sans-serif"
-baseRadius = "0.65rem"
+baseRadius = "0.25rem"
 showWidgetBorder = true
+borderColor = "#2A323D"

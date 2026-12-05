@@ -1,41 +1,62 @@
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
+from prompt_compiler.engine import analyze
+from ui.examples import EXAMPLES
+from ui.workbench import compare_reports, shareable
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 
 
-def test_example_analysis_and_download_control():
+def test_example_compilation_and_exports():
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
     assert not app.exception
-    assert not app.metric
-    app.selectbox(key="example").select("Conditional conflict (EN)").run()
-    assert "more than 100 words" in app.text_area(key="prompt").value
-    app.button(key="analyze").click().run()
+    app.selectbox(key="example").select("transitive-en").run()
+    assert "If C, do not execute D." in app.text_area(key="native_prompt").value
+    app.button(key="compile-native").click().run()
     assert not app.exception
     assert {metric.label: metric.value for metric in app.metric} == {
-        "Prompt Quality Score": "75/100",
-        "Formal Coverage": "100%",
-        "Ambiguities": "0",
-        "Proven Contradictions": "1",
+        "Proven conflicts": "1", "Unknown instructions": "0", "Suspected issues": "0", "Formal coverage": "4/4",
     }
-    assert app.expander[0].label.startswith("PROVEN")
-    assert app.get("download_button")[0].proto.label == "Download JSON"
-    assert any("101 words" in block.value for block in app.markdown)
-    app.text_area(key="prompt").set_value("Use 4 words.").run()
+    assert {button.proto.label for button in app.get("download_button")} == {
+        "Download JSON", "Download Markdown", "Download text",
+    }
+    app.button(key="clear-native").click().run()
+    assert app.text_area(key="native_prompt").value == ""
     assert not app.metric
 
 
-def test_portuguese_analysis_and_empty_prompt():
+def test_interface_and_prompt_language_are_independent():
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.selectbox(key="language").select("pt").run()
-    assert app.button(key="analyze").label == "Analisar prompt"
-    app.button(key="analyze").click().run()
-    assert app.warning[0].value == "Digite um prompt para analisar."
-    app.text_area(key="prompt").set_value("Seja breve. Use no máximo 30 palavras.")
-    app.button(key="analyze").click().run()
+    app.selectbox(key="locale").select("pt").run()
+    assert app.button(key="compile-native").label == "Compilar prompt"
+    app.button(key="compile-native").click().run()
+    assert app.warning[0].value == "Insira um prompt para compilar."
+    app.selectbox(key="example").select("numeric-en").run()
+    assert app.selectbox(key="grammar").value == "en"
+    app.button(key="compile-native").click().run()
     assert not app.exception
-    assert app.metric[2].value == "1"
-    assert app.expander[0].label == "SUSPECTED · Expressão vaga"
-    assert app.expander[1].label.startswith("UNKNOWN")
+    assert app.metric[0].label == "Conflitos comprovados"
+    assert app.metric[0].value == "1"
+
+
+@pytest.mark.parametrize("example", list(EXAMPLES.values()), ids=lambda example: example.title)
+def test_gallery_golden_categories(example):
+    report = analyze(example.prompt, example.language)
+    assert tuple(item.category for item in report.findings) == example.expected
+
+
+def test_shareable_export_does_not_leak_source_and_coverage_loss_is_explicit():
+    from app import _COPY
+
+    old = analyze("Use 5 words. Use 10 words. Redact the name QUUX_PRIVATE.")
+    report = analyze("Use 5 words. Write any length you wish.")
+    missing, new, degraded = compare_reports(old, report)
+    assert len(missing) == 1
+    assert not new and degraded
+    for markdown in (True, False):
+        payload = shareable(old, _COPY["en"], "en", markdown)
+        assert "QUUX_PRIVATE" not in payload
+        assert "Use 5 words." not in payload
