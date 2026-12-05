@@ -1,0 +1,63 @@
+_IF.2: /(?:if|when)\b/
+_UNLESS.2: /unless\b/
+_THEN: /,(?: then\b)?|then\b/
+_EXCEPT: /(?:, )?(?:except when|unless)\b/
+_ONLY_IF: /only if\b/
+_ALWAYS.2: /always\b/
+_MUST.2: /(?:must|you must)\b/
+_MAY.2: /(?:may|you may)\b/
+_SHOULD.2: /(?:should|you should)\b/
+_ASSUME.2: /assume(?: that)?\b/
+_CONTEXT.2: /context\b/
+_DECISION.2: /decision\b/
+_IS: /is\b/
+_BOOLEAN: /boolean\b/
+_INTEGER: /(?:integer|int)\b/
+_REAL: /real\b/
+_DEFINE.2: /define\b/
+_AS: /as\b/
+_PROPERTY_DEFINITION.2: /consider\b/
+_PROBLEM_WITH: /(?:any|every|each) problem with\b/
+_RULE.2: /rule\b/
+_OVERRIDES: /(?:overrides|takes priority over)\b/
+_COMPLETE.2: /cover (?:every|all) context(?:s)? with\b/
+_EXECUTE.2: /(?:execute|do|perform)\b/
+_DO_NOT_EXECUTE.3: /(?:do not execute|don't execute|never execute|do not do)\b/
+_REQUIRE.2: /require\b/
+_NOT.2: /not\b/
+AND.2: /and\b/
+OR.2: /or\b/
+_IFF: /if and only if\b/
+_IMPLIES: /implies\b/
+_REPORT.2: /the report (?:is|becomes)\b/
+_PROBLEM.2: /the problem (?:is|becomes)\b/
+_CRITICAL: /critical\b/
+_PUBLIC: /public\b/
+_RELEVANT: /relevant\b/
+_ERROR.2: /(?:an error occurs|there is an error|error occurs)\b/
+_SEVERITY.2: /severity\b/
+_COUNT.3: /(?:use|write a summary in|write|return|respond with|produce|answer in|summarize in|keep the response to|the (?:response|answer) must (?:contain|have|use))(?= (?:-?[0-9]|at |no |up |less |fewer |more |between |exactly ))/
+_INPUT.2: /(?:the input (?:has|contains|is))\b/
+_WORDS: /words?\b/
+_CHARACTERS: /characters?\b/
+_SENTENCES: /sentences?\b/
+_PARAGRAPHS: /paragraphs?\b/
+_BULLETS: /bullet points?\b/
+_MIN.2: /(?:at least|no fewer than)\b/
+_MAX.2: /(?:at most|no more than|up to)\b/
+_GT: /(?:is greater than|more than|greater than|above)\b/
+_LT: /(?:is less than|less than|fewer than|below)\b/
+_BETWEEN: /between\b/
+_EXACT.2: /exactly\b/
+_FORMAT.2: /(?:respond only in|respond in|return only|return|output format *:)(?= *(?:json|csv|xml|markdown|plain text|text)\b)/
+_TEXT: /(?:plain text|text)\b/
+_INCLUDE.2: /include\b/
+_OMIT.2: /(?:do not include|don't include|omit|never include)\b/
+_CITATIONS: /citations\b/
+_LINKS: /links\b/
+_EXAMPLES: /examples\b/
+_NO_UNSUPPORTED_ERRORS.2: /(?:never report errors without evidence|do not report errors without evidence)\b/
+_ALL.2: /all of\b/
+_NONE.2: /none of\b/
+_SOME.2: /some of\b/
+_OF: /of\b/

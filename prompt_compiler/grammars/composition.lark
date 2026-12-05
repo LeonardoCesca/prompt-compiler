@@ -1,0 +1,97 @@
+?start: labeled | rule | assumption | declaration | definition | property_definition | priority | completeness
+labeled: _RULE NAME ":" rule
+
+?rule: _IF formula _THEN rule                       -> conditional
+     | _UNLESS formula _THEN rule                   -> unless
+     | requirement
+requirement: _ALWAYS? modality? directive exception? necessary?
+?modality: _MUST -> must
+         | _MAY -> may
+         | _SHOULD -> should
+exception: _EXCEPT formula
+necessary: _ONLY_IF formula
+assumption: _ASSUME formula
+declaration: role NAME _IS type
+?role: _CONTEXT -> context_role
+     | _DECISION -> decision_role
+?type: _BOOLEAN -> boolean_type
+     | _INTEGER -> integer_type
+     | _REAL -> real_type
+definition: _DEFINE NAME _AS formula
+property_definition: _PROPERTY_DEFINITION property _PROBLEM_WITH formula
+priority: NAME _OVERRIDES NAME
+completeness: _COMPLETE "[" names "]"
+
+?directive: count | format | feature | cardinality | error_policy
+          | _EXECUTE formula                  -> action
+          | _DO_NOT_EXECUTE formula           -> prohibition
+          | _REQUIRE formula                  -> assertion
+
+?formula: implication | implication _IFF implication -> iff
+?implication: coordination | coordination _IMPLIES implication -> implies
+?coordination: unary ((AND | OR) unary)* -> coordination
+?unary: _NOT unary                    -> negate
+      | "(" formula ")"               -> grouped
+      | input_count
+      | comparison
+      | report_property
+      | problem_property
+      | _ERROR                        -> error
+      | NAME                          -> atom
+
+report_property: _REPORT property
+problem_property: _PROBLEM property
+property: _CRITICAL -> critical
+        | _PUBLIC -> public
+        | _RELEVANT -> relevant
+comparison: NAME comparison_op NUMBER
+          | _SEVERITY comparison_op NUMBER -> severity_comparison
+?comparison_op: ">=" -> ge
+              | "<=" -> le
+              | ">" -> gt
+              | "<" -> lt
+              | "!=" -> ne
+              | "=" -> eq
+              | _GT -> gt
+              | _LT -> lt
+
+count: _COUNT bound unit
+input_count: _INPUT bound _WORDS
+?bound: _MIN INT -> ge
+      | _MAX INT -> le
+      | _LT INT -> lt
+      | _GT INT -> gt
+      | _BETWEEN INT AND INT -> between
+      | _EXACT? INT -> eq
+?unit: _WORDS -> words
+     | _CHARACTERS -> characters
+     | _SENTENCES -> sentences
+     | _PARAGRAPHS -> paragraphs
+     | _BULLETS -> bullet_points
+format: _FORMAT format_name
+?format_name: "json" -> json
+            | "csv" -> csv
+            | "xml" -> xml
+            | "markdown" -> markdown
+            | _TEXT -> plain_text
+feature: _INCLUDE subject -> inclusion
+       | _OMIT subject -> omission
+?subject: _CITATIONS -> citations
+        | _LINKS -> links
+        | _EXAMPLES -> examples
+
+error_policy: _NO_UNSUPPORTED_ERRORS
+cardinality: _EXECUTE quantifier "[" names "]"
+?quantifier: _ALL -> all
+           | _NONE -> none
+           | _SOME -> some
+           | _MIN INT _OF -> ge
+           | _MAX INT _OF -> le
+           | _EXACT INT _OF -> eq
+names: NAME ("," NAME)*
+
+NAME: /[a-z][a-z0-9_]{0,31}\b/
+INT: /-?[0-9]{1,9}(?![\w.])/
+NUMBER: /-?[0-9]{1,9}(?:[.,][0-9]{1,6})?(?![\w.])/
+%import common.WS_INLINE
+%ignore WS_INLINE

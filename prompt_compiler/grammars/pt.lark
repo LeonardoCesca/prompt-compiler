@@ -1,0 +1,63 @@
+_IF.2: /(?:se|quando)\b/
+_UNLESS.2: /a menos que\b/
+_THEN: /,(?: então\b)?|então\b/
+_EXCEPT: /(?:, )?(?:exceto quando|a menos que)\b/
+_ONLY_IF: /(?:somente se|apenas se|só se)\b/
+_ALWAYS.2: /sempre\b/
+_MUST.2: /(?:deve|você deve)\b/
+_MAY.2: /(?:pode|você pode)\b/
+_SHOULD.2: /(?:deveria|recomenda-se)\b/
+_ASSUME.2: /(?:suponha|assuma|presuma)(?: que)?\b/
+_CONTEXT.2: /contexto\b/
+_DECISION.2: /decisão\b/
+_IS: /(?:é|do tipo)\b/
+_BOOLEAN: /boolean[oa]?\b/
+_INTEGER: /inteir[oa]\b/
+_REAL: /real\b/
+_DEFINE.2: /defina\b/
+_AS: /como\b/
+_PROPERTY_DEFINITION.2: /considere\b/
+_PROBLEM_WITH: /(?:todo|qualquer|cada) problema com\b/
+_RULE.2: /regra\b/
+_OVERRIDES: /(?:tem prioridade sobre|prevalece sobre|sobrepõe-se a)\b/
+_COMPLETE.2: /cubra (?:todo contexto|todos os contextos) com\b/
+_EXECUTE.2: /(?:execute|executar|faça|fazer|realize|realizar)\b/
+_DO_NOT_EXECUTE.3: /(?:não execute|nunca execute|não faça)\b/
+_REQUIRE.2: /exija\b/
+_NOT.2: /não\b/
+AND.2: /e\b/
+OR.2: /ou\b/
+_IFF: /se e somente se\b/
+_IMPLIES: /implica\b/
+_REPORT.2: /o relatório (?:for|é|estiver)\b/
+_PROBLEM.2: /o problema (?:for|é|estiver)\b/
+_CRITICAL: /crítico\b/
+_PUBLIC: /público\b/
+_RELEVANT: /relevante\b/
+_ERROR.2: /(?:ocorrer um erro|houver um erro|ocorre um erro|há um erro)\b/
+_SEVERITY.2: /severidade\b/
+_COUNT.3: /(?:use|utilize|escreva|retorne|responda com|produza|resuma em|limite a resposta a|a resposta deve (?:possuir|conter|ter|usar))(?= (?:-?[0-9]|no |pelo |até |menos |mais |superior |inferior |entre |exatamente ))/
+_INPUT.2: /a entrada (?:tiver|contiver|tem|contém)\b/
+_WORDS: /palavras?\b/
+_CHARACTERS: /caracter(?:e|es)\b/
+_SENTENCES: /frases?\b/
+_PARAGRAPHS: /parágrafos?\b/
+_BULLETS: /(?:tópicos?|marcadores?)\b/
+_MIN.2: /(?:pelo menos|no mínimo)\b/
+_MAX.2: /(?:no máximo|até)\b/
+_GT: /(?:mais de|superior a|maior que)\b/
+_LT: /(?:menos de|inferior a|menor que)\b/
+_BETWEEN: /entre\b/
+_EXACT.2: /exatamente\b/
+_FORMAT.2: /(?:responda apenas em|responda em|retorne apenas|retorne|formato de saída *:)(?= *(?:json|csv|xml|markdown|texto simples|texto)\b)/
+_TEXT: /(?:texto simples|texto)\b/
+_INCLUDE.2: /inclua\b/
+_OMIT.2: /(?:não inclua|nunca inclua|omita)\b/
+_CITATIONS: /citações\b/
+_LINKS: /links\b/
+_EXAMPLES: /exemplos\b/
+_NO_UNSUPPORTED_ERRORS.2: /(?:nunca reporte erros sem evidências|não reporte erros sem evidências)\b/
+_ALL.2: /todos de\b/
+_NONE.2: /nenhum de\b/
+_SOME.2: /alguns de\b/
+_OF: /(?:de|entre)\b/

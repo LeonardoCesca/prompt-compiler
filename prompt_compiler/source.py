@@ -1,5 +1,6 @@
 import re
 from dataclasses import dataclass
+from unicodedata import combining, normalize
 
 from .models import Span
 
@@ -16,39 +17,96 @@ _GLOBAL_HEADINGS = {
     "instructions", "output requirements", "requirements", "task",
     "instruções", "requisitos de saída", "requisitos", "tarefa",
 }
-_CONDITIONAL = re.compile(r"^(?:if|se|unless|a menos que)\b", re.IGNORECASE)
+_CONDITIONAL = re.compile(r"^(?:if|when|se|quando|unless|a menos que)\b", re.IGNORECASE)
+_SCOPE = re.compile(r"^(?:scope|escopo) ([\w-]+):?$", re.IGNORECASE)
+_EXAMPLE = re.compile(r"^(?:examples?|exemplos?|sample(?: input| output)?|entrada de exemplo)\s*:", re.I)
+_TIP = re.compile(r"^(?:otherwise|else|caso contrário|senão|except|exceto)\b", re.I)
 
 
 @dataclass(frozen=True)
 class Clause:
     source: Span
     visible: str
-    global_scope: bool
+    scope: str | None
+
+    @property
+    def global_scope(self) -> bool:
+        return self.scope == "response"
+
+
+@dataclass(frozen=True)
+class Excluded:
+    source: Span
+    reason: str
+
+
+@dataclass(frozen=True)
+class Normalized:
+    text: str
+    offsets: tuple[tuple[int, int], ...]
+
+    def span(self, source: Span, start: int, end: int) -> Span:
+        return source.slice(self.offsets[start][0], self.offsets[end - 1][1])
+
+
+def normalize_clause(visible: str) -> Normalized:
+    parts, offsets = [], []
+    start = index = 0
+    limit = len(visible.rstrip(".!; \t\r\n"))
+    while index < limit:
+        start = index
+        index += 1
+        if visible[start].isspace():
+            while index < limit and visible[index].isspace():
+                index += 1
+            unit = " "
+        else:
+            while index < limit and combining(visible[index]):
+                index += 1
+            unit = normalize("NFC", visible[start:index]).casefold().replace("’", "'")
+        parts.append(unit)
+        offsets.extend([(start, index)] * len(unit))
+    return Normalized("".join(parts), tuple(offsets))
 
 
 def _mask_literals(text: str) -> str:
     return _LITERAL.sub(lambda match: "_" * len(match[0]), text)
 
 
-def split_clauses(prompt: str) -> list[Clause]:
+def segment(prompt: str) -> tuple[list[Clause], list[Excluded]]:
     clauses = []
+    excluded = []
     offset = 0
     fence = ""
     closing_quote = ""
-    global_scope = True
+    scope = "response"
+    example = False
+    json_depth = 0
     for line in prompt.splitlines(keepends=True):
         line_offset = offset
         offset += len(line)
         stripped = line.strip()
+        line_span = Span.from_text(prompt, line_offset, line_offset + len(line.rstrip("\r\n")))
         delimiter = _FENCE.fullmatch(stripped)
         if fence:
+            excluded.append(Excluded(line_span, "code"))
             if delimiter and delimiter[1].startswith(fence) and not delimiter[2].strip():
                 fence = ""
             continue
         if delimiter:
             fence = delimiter[1]
+            excluded.append(Excluded(line_span, "code"))
             continue
-        if not stripped or stripped.startswith(">"):
+        if stripped.startswith(">"):
+            excluded.append(Excluded(line_span, "quotation"))
+            continue
+        if not stripped:
+            continue
+        if json_depth or stripped.startswith(("{", "[{")) and not stripped.startswith("{{"):
+            masked = _mask_literals(stripped)
+            json_depth = max(0, json_depth + masked.count("{") + masked.count("[")
+                             - masked.count("}") - masked.count("]"))
+            excluded.append(Excluded(line_span, "json_contract"))
             continue
 
         start = _MARKER.match(line).end()
@@ -57,6 +115,7 @@ def split_clauses(prompt: str) -> list[Clause]:
         if closing_quote:
             end = content.find(closing_quote)
             if end < 0:
+                excluded.append(Excluded(line_span, "quotation"))
                 continue
             boundary = end + 1
             closing_quote = ""
@@ -69,10 +128,21 @@ def split_clauses(prompt: str) -> list[Clause]:
         heading = _HEADING.match(visible)
         name = (visible[heading.end():] if heading else visible).rstrip(":").casefold()
         if name in _GLOBAL_HEADINGS and (heading or visible.endswith(":")):
-            global_scope = True
+            scope = "response"
+            example = False
+            continue
+        named = _SCOPE.fullmatch(name) if heading or visible.endswith(":") else None
+        if named:
+            scope = named[1]
+            example = False
+            continue
+        if _EXAMPLE.match(visible) or (heading and name in {"examples", "exemplos", "example", "exemplo"}):
+            example = True
+        if example:
+            excluded.append(Excluded(line_span, "example"))
             continue
         if heading or visible.endswith(":"):
-            global_scope = False
+            scope = None
         segments = []
         boundary = 0
         inside_condition = bool(_CONDITIONAL.match(visible))
@@ -92,10 +162,28 @@ def split_clauses(prompt: str) -> list[Clause]:
             fragment = content[left:right]
             right = left + len(fragment.rstrip())
             if not re.search(r"[^\W_]", visible[left:right]):
+                if left < right and "_" in visible[left:right]:
+                    span = Span.from_text(prompt, line_offset + start + left, line_offset + start + right)
+                    excluded.append(Excluded(span, "quotation"))
                 continue
             source = Span.from_text(prompt, line_offset + start + left, line_offset + start + right)
-            clauses.append(Clause(source, visible[left:right], global_scope))
+            current = Clause(source, visible[left:right], scope)
+            if clauses:
+                previous = clauses[-1]
+                gap = prompt[previous.source.end:source.start]
+                prior = previous.visible.casefold()
+                wraps = gap.isspace() and "\n" in gap and gap.count("\n") == 1
+                continuation = (_CONDITIONAL.match(prior) and prior.endswith((",", " then", " então"))) or (
+                    prior.startswith(("considere ", "define ")) and
+                    current.visible.casefold().startswith(("com ", "as ", "como "))
+                )
+                if previous.scope == scope and ((wraps and continuation) or (gap.isspace() and _TIP.match(current.visible))):
+                    joined = Span.from_text(prompt, previous.source.start, source.end)
+                    clauses[-1] = Clause(joined, previous.visible + gap + current.visible, scope)
+                    continue
+            clauses.append(current)
+    return clauses, excluded
 
-        if _CONDITIONAL.match(visible) and visible.endswith(","):
-            global_scope = False
-    return clauses
+
+def split_clauses(prompt: str) -> list[Clause]:
+    return segment(prompt)[0]
