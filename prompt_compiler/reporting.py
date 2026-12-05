@@ -11,10 +11,13 @@ from .semantics import Rule, Symbol
 from .source import Excluded
 from .syntax import GRAMMAR_VERSION, Statement
 
-ENGINE_VERSION = "2.0.0"
+ENGINE_VERSION = "2.1.0"
 RULES_VERSION = "2.0.0"
-GRAMMAR_HASH = sha256(b"\0".join(path.read_bytes().replace(b"\r\n", b"\n")
-                                 for path in sorted(Path(__file__).with_name("grammars").glob("*.lark")))).hexdigest()
+GRAMMAR_HASH = sha256(b"\0".join(
+    path.read_bytes().replace(b"\r\n", b"\n")
+    for path in sorted(Path(__file__).with_name("grammars").iterdir())
+    if path.suffix in {".lark", ".json"}
+)).hexdigest()
 RULES_HASH = sha256(Path(__file__).with_name("rules.json").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 

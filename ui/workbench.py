@@ -7,7 +7,8 @@ import streamlit as st
 
 from prompt_compiler.engine import describe
 from prompt_compiler.models import Status
-from prompt_compiler.reporting import ENGINE_VERSION, RULES_VERSION, Report
+from prompt_compiler.repair import propose_repair
+from prompt_compiler.reporting import ENGINE_VERSION, GRAMMAR_HASH, RULES_VERSION, Report
 from prompt_compiler.scenario import inspect_scenario
 from prompt_compiler.syntax import GRAMMAR_VERSION
 
@@ -45,7 +46,25 @@ def findings_panel(report, copy, locale):
     return finding
 
 
-def proof_panel(report, finding, copy, locale):
+def _verified_repair(report, finding, prompt, copy):
+    if finding.classification != Status.PROVEN or finding.category not in {"CONTRADICTION", "CONDITIONAL_CONFLICT"}:
+        return
+    identity = report.metadata.input_hash, finding.id
+    if st.button(copy["verify_repair"], key="verify-repair"):
+        with st.spinner(copy["verify_repair"]):
+            st.session_state["verified_repair"] = identity, propose_repair(prompt, report, finding.id)
+    stored = st.session_state.get("verified_repair")
+    if not stored or stored[0] != identity:
+        return
+    repair = stored[1]
+    if repair.status == "VERIFIED":
+        st.success(copy["repair_verified"].format(preserved=repair.preserved_instructions))
+        st.code(repair.corrected, language=None, wrap_lines=True)
+    else:
+        st.info(copy["repair_abstained"])
+
+
+def proof_panel(report, finding, copy, locale, prompt):
     st.header(copy["proof"], anchor="proof-inspector")
     if finding is None:
         checks = [check for scope in report.scopes for check in scope.checks]
@@ -66,6 +85,7 @@ def proof_panel(report, finding, copy, locale):
         for advice in alternatives or (recommendation,):
             st.code(advice, language=None, wrap_lines=True)
         st.caption(copy["tradeoff"])
+        _verified_repair(report, finding, prompt, copy)
     proof = finding.verification
     with tabs[1]:
         if proof:
@@ -240,9 +260,21 @@ def export_panel(report, copy, locale):
 def reliability_panel(copy):
     st.header(copy["reliability"], anchor="engine-reliability")
     st.caption(f"Engine {ENGINE_VERSION} · Grammar {GRAMMAR_VERSION} · Rules {RULES_VERSION}")
-    file = ROOT / "benchmarks" / "published.json"
-    if file.is_file():
-        results = json.loads(file.read_text(encoding="utf-8"))["holdout"]
+    directory = ROOT / "benchmarks"
+    report_path = directory / "reliability" / "results.json"
+    try:
+        hardening = json.loads(report_path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        hardening = {}
+    if hardening.get("engine_version") == ENGINE_VERSION and hardening.get("grammar_hash") == GRAMMAR_HASH:
+        st.caption(f"{copy['quality_gate']} · {hardening['quality_gate']['classification']}")
+        choice = st.selectbox(copy["evaluation_corpus"], ("independent", "public", "historical"),
+                              format_func=lambda name: copy[f"corpus_{name}"], key="evaluation-corpus")
+        results = hardening["prompts"][choice]
+    else:
+        file = directory / "published.json"
+        results = json.loads(file.read_text(encoding="utf-8"))["holdout"] if file.is_file() else None
+    if results:
         display = []
         for name, entry in results["groups"].items():
             point = entry["prompt_level"]

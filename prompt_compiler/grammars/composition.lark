@@ -22,7 +22,7 @@ property_definition: _PROPERTY_DEFINITION property _PROBLEM_WITH formula
 priority: NAME _OVERRIDES NAME
 completeness: _COMPLETE "[" names "]"
 
-?directive: count | format | feature | cardinality | error_policy
+?directive: count | nominal_count | format | feature | cardinality | error_policy
           | _EXECUTE formula                  -> action
           | _DO_NOT_EXECUTE formula           -> prohibition
           | _REQUIRE formula                  -> assertion
@@ -59,12 +59,19 @@ comparison: NAME comparison_op NUMBER
 
 count: _COUNT bound unit
 input_count: _INPUT bound _WORDS
-?bound: _MIN INT -> ge
-      | _MAX INT -> le
-      | _LT INT -> lt
-      | _GT INT -> gt
-      | _BETWEEN INT AND INT -> between
-      | _EXACT? INT -> eq
+nominal_count: ENTITY measure (_AND_COUNT measure)*
+measure: _POSSESSION bound measure_member
+?measure_member: _DISTINCT measure_noun -> distinct_member
+               | measure_noun _DISTINCT -> distinct_member
+               | measure_noun -> total_member
+?measure_noun: COUNT_NOUN | unit
+?bound: _MIN count_value -> ge
+      | (_MAX | _B_ONLY) count_value -> le
+      | _LT count_value -> lt
+      | _GT count_value -> gt
+      | _BETWEEN count_value AND count_value -> between
+      | _EXACT? count_value -> eq
+?count_value: INT | COUNT_LITERAL
 ?unit: _WORDS -> words
      | _CHARACTERS -> characters
      | _SENTENCES -> sentences
@@ -93,6 +100,7 @@ cardinality: _EXECUTE quantifier "[" names "]"
 names: NAME ("," NAME)*
 
 NAME: /[a-z][a-z0-9_]{0,31}\b/
+COUNT_NOUN: /[^\W\d_][^\W_]*(?:-[^\W_]+)?\b/
 INT: /-?[0-9]{1,9}(?![\w.])/
 NUMBER: /-?[0-9]{1,9}(?:[.,][0-9]{1,6})?(?![\w.])/
 %import common.WS_INLINE

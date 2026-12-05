@@ -106,13 +106,42 @@ def _core(budget, solver, formulas, fixed=()):
     return result, tuple(formulas[index][0] for index in indexes)
 
 
+def project_exists(budget: Budget, formula, variables):
+    """Eliminate a bounded list of symbols, or abstain if the goal remains quantified."""
+    if not variables:
+        return formula
+    if not budget.left():
+        return None
+    context = formula.ctx
+    goal = z3.Goal(ctx=context)
+    goal.add(z3.Exists(variables, formula))
+    try:
+        reduced = z3.TryFor(z3.Tactic("qe", ctx=context), max(1, budget.left()))(goal)
+    except z3.Z3Exception:
+        return None
+    if len(reduced) != 1:
+        return None
+    result = reduced[0].as_expr()
+    pending = [result]
+    seen = set()
+    while pending:
+        node = pending.pop()
+        if node.get_id() in seen:
+            continue
+        seen.add(node.get_id())
+        if z3.is_quantifier(node):
+            return None
+        pending.extend(node.children())
+    return result
+
+
 class _Reasoner:
     def __init__(self, scope: Scope, budget: Budget):
         self.compiled = Constraints(scope)
         self.budget = budget
         self.result = CheckedScope(scope)
         self.ctx = self.compiled.ctx
-        self.domains = tuple(self.compiled.domains.values())
+        self.domains = self.compiled.domain_constraints()
         self.terms = {}
         self.unresolved_premises = ()
         for item in scope.interpretations:
@@ -148,8 +177,8 @@ class _Reasoner:
             citations.update(rule.evidence)
         citations.update(declarations)
         used = {name for identifier in ids if self.result.rules[identifier].formula
-                for name in references(self.result.rules[identifier].formula) if name in self.compiled.domains}
-        domain = tuple(self.compiled.domains[name].sexpr() for name in sorted(used))
+                for name in references(self.result.rules[identifier].formula)}
+        domain = tuple(term.sexpr() for term in self.compiled.domain_constraints(used))
         # Overrides can alter the compiled guard, so retain the actual priority edge and its origin.
         for identifier in sorted(citations - set(ids)):
             rule = self.result.rules.get(identifier)
@@ -335,32 +364,6 @@ class _Reasoner:
             elif status == z3.unknown:
                 self._inconclusive(ids, self.budget.reason(premise_solver))
 
-    def _project(self, formula, decisions):
-        if not decisions:
-            return formula
-        if not self.budget.left():
-            return None
-        goal = z3.Goal(ctx=self.ctx)
-        goal.add(z3.Exists(decisions, formula))
-        try:
-            reduced = z3.TryFor(z3.Tactic("qe", ctx=self.ctx), max(1, self.budget.left()))(goal)
-        except z3.Z3Exception:
-            return None
-        if len(reduced) != 1:
-            return None
-        result = reduced[0].as_expr()
-        pending = [result]
-        seen = set()
-        while pending:
-            node = pending.pop()
-            if node.get_id() in seen:
-                continue
-            seen.add(node.get_id())
-            if z3.is_quantifier(node):
-                return None
-            pending.extend(node.children())
-        return result
-
     def _component(self, rules, facts, premise_solver):
         fact_terms = [(rule.id, self._formula(rule)) for rule in facts]
         terms = [(rule.id, self._formula(rule)) for rule in rules]
@@ -379,7 +382,7 @@ class _Reasoner:
             else:
                 self._inconclusive(rule_ids, self.budget.reason(proof_solver))
             return
-        names = set().union(*(references(rule.formula) for rule in rules))
+        names = self.compiled.connected_names(set().union(*(references(rule.formula) for rule in rules)))
         symbols = self.result.scope.symbols
         decision_names = sorted(name for name in names if symbols[name].role == "decision")
         context_names = sorted(names - set(decision_names))
@@ -388,9 +391,9 @@ class _Reasoner:
         if context_names and self.unresolved_premises:
             self._inconclusive([*rule_ids, *self.unresolved_premises], "unresolved_premises")
         elif context_names:
-            decision_domain = [self.compiled.domains[name] for name in decision_names if name in self.compiled.domains]
-            formula = self.compiled.conjunction(decision_domain + [term for _, term in terms])
-            projected = self._project(formula, [self.compiled.variables[name] for name in decision_names])
+            decision_domain = self.compiled.domain_constraints(decision_names)
+            formula = self.compiled.conjunction([*decision_domain, *(term for _, term in terms)])
+            projected = project_exists(self.budget, formula, [self.compiled.variables[name] for name in decision_names])
             if projected is None:
                 reason = "timeout" if not self.budget.left() else "projection_inconclusive"
                 self._inconclusive(rule_ids, reason)
@@ -461,7 +464,7 @@ class _Reasoner:
         if result == z3.unknown:
             self._inconclusive([rule.id for rule in rules + facts], self.budget.reason(premise_solver))
             return self.result
-        components = _components(rules)
+        components = _components(rules, self.compiled.connected_names)
         for component in components:
             self._component(component, facts, premise_solver)
         if len(components) > 1 and not any(item.code == "contradiction" for item in self.result.verdicts):
@@ -488,10 +491,10 @@ class _Reasoner:
             self._inconclusive([rule.id for rule in rules], self.budget.reason(solver))
 
 
-def _components(rules):
+def _components(rules, connected_names):
     groups = []
     for rule in rules:
-        names = references(rule.formula)
+        names = connected_names(references(rule.formula))
         compatible = []
         disjoint = []
         for shared, group in groups:

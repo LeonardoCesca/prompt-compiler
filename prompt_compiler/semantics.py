@@ -103,13 +103,16 @@ def _symbol_table(entries: list[Entry]) -> tuple[dict[str, Symbol], set[str]]:
             sort = _BUILTINS[name]
             role = "decision" if name.startswith("output.") else "context"
             origin = ()
+        elif name.startswith(("cardinality.total.", "cardinality.distinct.")):
+            sort, role, origin = "integer", "decision", ()
         elif name in defined or len(name) == 1 or "_" in name:
             sort = "boolean"
             role = "decision" if name in decisions and name not in defined else "context"
             origin = ()
         else:
             continue
-        domain = "nonnegative" if name in _COUNTS else "output_format" if sort == "enum" else None
+        counted = name in _COUNTS or name.startswith("cardinality.")
+        domain = "nonnegative" if counted else "output_format" if sort == "enum" else None
         table[name] = Symbol(name, role, sort, domain, origin)
     return table, incompatible
 

@@ -39,18 +39,23 @@ _RELEVANT: /relevant\b/
 _ERROR.2: /(?:an error occurs|there is an error|error occurs)\b/
 _SEVERITY.2: /severity\b/
 _COUNT.3: /(?:use|write a summary in|write|return|respond with|produce|answer in|summarize in|keep the response to|the (?:response|answer) must (?:contain|have|use))(?= (?:-?[0-9]|at |no |up |less |fewer |more |between |exactly ))/
+ENTITY.1: /the (?:[^\W\d_][^\W_]*(?:-[^\W_]+)? ){1,4}(?=(?:contains|holds|has)\b)/
+_POSSESSION: /(?:contains|holds|has)\b/
+_AND_COUNT: /and(?= (?:contains|holds|has)\b)/
+_DISTINCT.2: /(?:distinct|different|unique)\b/
+_B_ONLY: /only\b/
 _INPUT.2: /(?:the input (?:has|contains|is))\b/
-_WORDS: /words?\b/
-_CHARACTERS: /characters?\b/
-_SENTENCES: /sentences?\b/
-_PARAGRAPHS: /paragraphs?\b/
-_BULLETS: /bullet points?\b/
+_WORDS.2: /words?\b/
+_CHARACTERS.2: /characters?\b/
+_SENTENCES.2: /sentences?\b/
+_PARAGRAPHS.2: /paragraphs?\b/
+_BULLETS.2: /bullet points?\b/
 _MIN.2: /(?:at least|no fewer than)\b/
 _MAX.2: /(?:at most|no more than|up to)\b/
 _GT: /(?:is greater than|more than|greater than|above)\b/
 _LT: /(?:is less than|less than|fewer than|below)\b/
 _BETWEEN: /between\b/
-_EXACT.2: /exactly\b/
+_EXACT.2: /(?:exactly|precisely)\b/
 _FORMAT.2: /(?:respond only in|respond in|return only|return|output format *:)(?= *(?:json|csv|xml|markdown|plain text|text)\b)/
 _TEXT: /(?:plain text|text)\b/
 _INCLUDE.2: /include\b/

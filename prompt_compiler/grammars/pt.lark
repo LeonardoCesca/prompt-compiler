@@ -38,23 +38,28 @@ _PUBLIC: /público\b/
 _RELEVANT: /relevante\b/
 _ERROR.2: /(?:ocorrer um erro|houver um erro|ocorre um erro|há um erro)\b/
 _SEVERITY.2: /severidade\b/
-_COUNT.3: /(?:use|utilize|escreva|retorne|responda com|produza|resuma em|limite a resposta a|a resposta deve (?:possuir|conter|ter|usar))(?= (?:-?[0-9]|no |pelo |até |menos |mais |superior |inferior |entre |exatamente ))/
+_COUNT.3: /(?:use|usar|utilize|utilizar|escreva|escrever|retorne|retornar|responda com|responder com|produza|produzir|resuma em|resumir em|limite a resposta a|a resposta deve (?:possuir|conter|ter|usar))(?= (?:-?[0-9]|no |pelo |até |menos |mais |superior |inferior |entre |exatamente ))/
+ENTITY.1: /(?:o|a) (?:[^\W\d_][^\W_]*(?:-[^\W_]+)? ){1,4}(?=(?:contém|possui|tem)\b)/
+_POSSESSION: /(?:contém|possui|tem)\b/
+_AND_COUNT: /e(?= (?:contém|possui|tem)\b)/
+_DISTINCT.2: /(?:distint[oa]s?|diferentes?|únic[oa]s?)\b/
+_B_ONLY: /(?:somente|apenas)\b/
 _INPUT.2: /a entrada (?:tiver|contiver|tem|contém)\b/
-_WORDS: /palavras?\b/
-_CHARACTERS: /caracter(?:e|es)\b/
-_SENTENCES: /frases?\b/
-_PARAGRAPHS: /parágrafos?\b/
-_BULLETS: /(?:tópicos?|marcadores?)\b/
+_WORDS.2: /palavras?\b/
+_CHARACTERS.2: /caracter(?:e|es)\b/
+_SENTENCES.2: /frases?\b/
+_PARAGRAPHS.2: /parágrafos?\b/
+_BULLETS.2: /(?:tópicos?|marcadores?)\b/
 _MIN.2: /(?:pelo menos|no mínimo)\b/
 _MAX.2: /(?:no máximo|até)\b/
 _GT: /(?:mais de|superior a|maior que)\b/
 _LT: /(?:menos de|inferior a|menor que)\b/
 _BETWEEN: /entre\b/
-_EXACT.2: /exatamente\b/
-_FORMAT.2: /(?:responda apenas em|responda em|retorne apenas|retorne|formato de saída *:)(?= *(?:json|csv|xml|markdown|texto simples|texto)\b)/
+_EXACT.2: /(?:exatamente|precisamente)\b/
+_FORMAT.2: /(?:responda apenas em|responda em|responder em|retorne apenas|retorne|retornar|formato de saída *:)(?= *(?:json|csv|xml|markdown|texto simples|texto)\b)/
 _TEXT: /(?:texto simples|texto)\b/
-_INCLUDE.2: /inclua\b/
-_OMIT.2: /(?:não inclua|nunca inclua|omita)\b/
+_INCLUDE.2: /(?:inclua|incluir)\b/
+_OMIT.2: /(?:não inclua|não incluir|nunca inclua|omita|omitir)\b/
 _CITATIONS: /citações\b/
 _LINKS: /links\b/
 _EXAMPLES: /exemplos\b/

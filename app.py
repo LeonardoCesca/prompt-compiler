@@ -5,7 +5,13 @@ from pathlib import Path
 
 import streamlit as st
 
-from prompt_compiler.engine import MAX_CLAUSES, MAX_PROMPT_LENGTH, PromptLimitError, analyze
+from prompt_compiler.engine import (
+    MAX_CLAUSES,
+    MAX_PROMPT_LENGTH,
+    PromptEncodingError,
+    PromptLimitError,
+    analyze,
+)
 from ui.examples import EXAMPLES
 from ui.graph import render_graph
 from ui.workbench import (
@@ -34,6 +40,7 @@ _TERMINAL = (
 def _set_draft(value):
     st.session_state["draft"] = value
     st.session_state["native_prompt"] = value
+    st.session_state.pop("verified_repair", None)
 
 
 def _example():
@@ -46,6 +53,7 @@ def _example():
 
 def _native_dirty():
     st.session_state["draft"] = st.session_state["native_prompt"]
+    st.session_state.pop("verified_repair", None)
 
 
 def _clear():
@@ -97,6 +105,10 @@ def _compile(prompt, language, copy, locale):
 
         try:
             report = analyze(prompt, language, locale=locale, progress=advance)
+        except PromptEncodingError:
+            status.update(state="error")
+            st.warning(copy["encoding"])
+            return
         except PromptLimitError:
             status.update(state="error")
             st.warning(copy["limit"].format(chars=MAX_PROMPT_LENGTH, clauses=MAX_CLAUSES))
@@ -109,6 +121,7 @@ def _compile(prompt, language, copy, locale):
     st.session_state["timeline"] = timeline
     st.session_state["draft"] = prompt
     st.session_state.pop("scenario_result", None)
+    st.session_state.pop("verified_repair", None)
     st.rerun()
 
 
@@ -144,7 +157,7 @@ def main():
         if submitted is not None:
             _compile(submitted, language, copy, locale)
         if report is not None:
-            draft_hash = sha256(st.session_state.get("draft", "").encode("utf-8")).hexdigest()
+            draft_hash = sha256(st.session_state.get("draft", "").encode("utf-8", errors="surrogatepass")).hexdigest()
             if draft_hash != report.metadata.input_hash or language != report.metadata.language:
                 st.caption("Resultado da última compilação." if locale == "pt" else "Showing the last compilation.")
             with st.expander(copy["timeline"]):
@@ -159,7 +172,7 @@ def main():
         st.divider()
         proof, tools = st.columns([1.6, 1], gap="large")
         with proof:
-            proof_panel(report, finding, copy, locale)
+            proof_panel(report, finding, copy, locale, st.session_state.get("draft", ""))
         with tools:
             scenario_panel(report, copy)
             coverage_panel(report, copy, locale)

@@ -13,12 +13,32 @@ class Constraints:
         self.symbols = scope.symbols
         self.variables = {name: constructors[item.sort](name, ctx=self.ctx) for name, item in scope.symbols.items()}
         self.domains = {}
+        self.count_relations = {}
         for name, item in scope.symbols.items():
             variable = self.variables[name]
             if item.domain == "nonnegative":
                 self.domains[name] = variable >= 0
             if item.domain == "output_format":
                 self.domains[name] = z3.And(variable >= 0, variable < len(FORMATS))
+            if name.startswith("cardinality.distinct."):
+                total_name = name.replace("cardinality.distinct.", "cardinality.total.", 1)
+                if total_name in self.variables:
+                    total = self.variables[total_name]
+                    # A nonempty collection has at least one distinct member.
+                    self.count_relations[name, total_name] = z3.And(variable <= total, z3.Implies(total > 0, variable > 0))
+
+    def connected_names(self, names):
+        relevant = set(names)
+        for pair in self.count_relations:
+            if relevant.intersection(pair):
+                relevant.update(pair)
+        return relevant
+
+    def domain_constraints(self, names=None):
+        relevant = set(self.variables) if names is None else self.connected_names(names)
+        unary = [constraint for name, constraint in self.domains.items() if name in relevant]
+        coupled = [constraint for pair, constraint in self.count_relations.items() if relevant.issuperset(pair)]
+        return tuple(unary + coupled)
 
     def expression(self, node: Expr):
         op = node.op

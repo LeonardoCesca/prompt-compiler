@@ -20,6 +20,10 @@ class PromptLimitError(ValueError):
     """The prompt exceeds the analysis input budget."""
 
 
+class PromptEncodingError(ValueError):
+    """The prompt contains an invalid Unicode code point."""
+
+
 _COPY = {
     "en": {
         "contradiction": ("No decision satisfies these constraints together in the declared scope.",
@@ -126,6 +130,10 @@ def analyze(
     locale = locale or ("pt" if language == "pt" else "en")
     if len(prompt) > MAX_PROMPT_LENGTH:
         raise PromptLimitError(f"Maximum prompt length: {MAX_PROMPT_LENGTH} characters.")
+    try:
+        prompt_bytes = prompt.encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise PromptEncodingError("The prompt must be valid Unicode.") from error
 
     def advance(stage, state="complete"):
         if progress:
@@ -197,7 +205,7 @@ def analyze(
         outcome = "SAT"
     report = Report(
         metadata=Metadata(language=language, locale=locale,
-                          input_hash=sha256(prompt.encode("utf-8", errors="surrogatepass")).hexdigest(),
+                          input_hash=sha256(prompt_bytes).hexdigest(),
                           solver_config={"timeout_ms": timeout_ms, "rlimit": SOLVER_RESOURCE_LIMIT, "random_seed": 0}),
         summary=Summary(
             total_instructions=len(documents), formalized_instructions=formalized,

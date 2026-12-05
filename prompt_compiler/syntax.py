@@ -1,3 +1,5 @@
+import json
+import re
 from dataclasses import dataclass, replace
 from itertools import product
 from pathlib import Path
@@ -7,12 +9,22 @@ from lark import Lark, Token, Tree, UnexpectedInput
 from .models import Span
 from .source import Clause, Normalized, normalize_clause
 
-GRAMMAR_VERSION = "1.0.0"
+GRAMMAR_VERSION = "1.1.0"
 _DIR = Path(__file__).with_name("grammars")
 _COMPOSITION = (_DIR / "composition.lark").read_text(encoding="utf-8")
+_CARDINALS = json.loads((_DIR / "cardinals.json").read_text(encoding="utf-8"))
+
+
+def _grammar(language: str) -> str:
+    words = "|".join(re.escape(word) for word in _CARDINALS[language])
+    return "\n".join((
+        _COMPOSITION, (_DIR / f"{language}.lark").read_text(encoding="utf-8"),
+        rf"COUNT_LITERAL: /(?:{words})\b/",
+    ))
+
+
 _PARSERS = {
-    language: Lark(_COMPOSITION + "\n" + (_DIR / f"{language}.lark").read_text(encoding="utf-8"),
-                   parser="lalr", propagate_positions=True)
+    language: Lark(_grammar(language), parser="lalr", propagate_positions=True)
     for language in ("en", "pt")
 }
 _COMPARE = {"ge", "le", "gt", "lt", "ne", "eq"}
@@ -107,10 +119,11 @@ def _groupings(parts: list[Expr], operators: list[str], span: Span) -> tuple[Exp
 
 
 class _Builder:
-    def __init__(self, clause: Clause, normalized: Normalized):
+    def __init__(self, clause: Clause, normalized: Normalized, numbers: dict[str, int]):
         self.source = clause.source
         self.scope = clause.scope
         self.normalized = normalized
+        self.numbers = numbers
 
     def span(self, node: Tree | Token) -> Span:
         meta = node.meta if isinstance(node, Tree) else node
@@ -151,6 +164,20 @@ class _Builder:
         if kind in {"count", "input_count"}:
             attribute = f"output.{parts[1].data}" if kind == "count" else "input.words"
             return self.bound(parts[0], Expr("ref", span, value=attribute))
+        if kind == "nominal_count":
+            subject, *measures = parts
+            # Keep entity and noun identity lexical. The grammar supplies the relation,
+            # without interpreting the name of the entity or its members.
+            entity = str(subject).strip().split(" ", 1)[1].replace(" ", "_")
+            clauses = []
+            for measurement in measures:
+                bound, member = measurement.children
+                noun = member.children[0]
+                kind_of_count = "distinct" if member.data == "distinct_member" else "total"
+                name = str(noun.data) if isinstance(noun, Tree) else str(noun)
+                reference = Expr("ref", self.span(noun), value=f"cardinality.{kind_of_count}.{entity}.{name}")
+                clauses.append(self.bound(bound, reference))
+            return clauses[0] if len(clauses) == 1 else combine("and", span, *clauses)
         if kind == "format":
             choice = Expr("enum", self.span(parts[0]), value=str(parts[0].data))
             return combine("eq", span, Expr("ref", span, value="output.format"), choice)
@@ -184,8 +211,10 @@ class _Builder:
 
     def bound(self, node: Tree, attribute: Expr) -> Expr:
         span = self.span(node)
-        numbers = tuple(Expr("number", self.span(token), value=str(token))
-                        for token in node.children if token.type == "INT")
+        numbers = tuple(
+            Expr("number", self.span(token), value=str(self.numbers.get(str(token), str(token))))
+            for token in node.children if token.type in {"INT", "COUNT_LITERAL"}
+        )
         if node.data == "between":
             return combine("and", span, combine("ge", span, attribute, numbers[0]),
                            combine("le", span, attribute, numbers[1]))
@@ -255,9 +284,10 @@ def parse_clause(clause: Clause, language: str = "auto") -> Parsed:
     if len(clause.visible) > 1500:
         return Parsed(reason="syntax_budget")
     normalized = normalize_clause(clause.visible)
-    builder = _Builder(clause, normalized)
     alternatives = {}
-    for parser in (_PARSERS.values() if language == "auto" else (_PARSERS[language],)):
+    for dialect in (_PARSERS if language == "auto" else (language,)):
+        parser = _PARSERS[dialect]
+        builder = _Builder(clause, normalized, _CARDINALS[dialect])
         try:
             tree = parser.parse(normalized.text)
             _check_budget(tree)

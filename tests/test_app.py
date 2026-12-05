@@ -52,6 +52,19 @@ def test_scenario_form_uses_the_selected_context():
     assert any(element.value == "UNSAT" for element in app.text)
 
 
+def test_verified_correction_keeps_the_current_editor_text():
+    app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
+    prompt = "Use at least 21 words. Use at most 17 words. Include links."
+    app.text_area(key="native_prompt").set_value(prompt)
+    app.button(key="compile-native").click().run()
+    app.button(key="verify-repair").click().run()
+    assert not app.exception
+    assert app.text_area(key="native_prompt").value == prompt
+    stored = app.session_state["verified_repair"][1]
+    assert stored.status == "VERIFIED"
+    assert stored.corrected and not analyze(stored.corrected).findings
+
+
 @pytest.mark.parametrize("example", list(EXAMPLES.values()), ids=lambda example: example.title)
 def test_gallery_golden_categories(example):
     report = analyze(example.prompt, example.language)

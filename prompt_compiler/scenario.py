@@ -45,7 +45,7 @@ def inspect_scenario(report: Report, scope_name: str, assignments: dict[str, boo
     rules = [item.semantic for item in report.instructions if item.scope == scope_name and item.semantic]
     premises = [rule for rule in rules if rule.statement.kind in {"assumption", "definition"}]
     obligations = [rule for rule in rules if rule.statement.kind == "rule"]
-    base = [*compiled.domains.values(), *fixed]
+    base = [*compiled.domain_constraints(), *fixed]
     solver = budget.solver(compiled.ctx)
     solver.add(*base, *(compiled.expression(rule.formula) for rule in premises))
     status = budget.check(solver)
