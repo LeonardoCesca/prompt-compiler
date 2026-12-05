@@ -1,0 +1,52 @@
+?start: directive | conditional
+?directive: count | format | feature
+
+conditional: _input_prefix bound _input_words _consequent directive
+_input_prefix: "if the input has" | "if the input contains" | "if the input is"
+             | "se a entrada tiver" | "se a entrada contiver" | "se a entrada tem"
+_input_words: "word" | "words" | "palavra" | "palavras"
+_consequent: "," ("then" | "então")? | "then" | "então"
+
+count: _count_verb bound unit
+_count_verb: "use" | "write" | "return" | "respond with" | "produce"
+           | "answer in" | "summarize in" | "write a summary in" | "keep the response to"
+           | "escreva" | "retorne" | "responda com" | "produza" | "resuma em" | "limite a resposta a"
+?bound: _at_most INT -> at_most
+      | _at_least INT -> at_least
+      | _less_than INT -> less_than
+      | _more_than INT -> more_than
+      | _between INT _and INT -> between
+      | _exactly? INT -> exactly
+_at_most: "at most" | "no more than" | "up to" | "no máximo" | "até"
+_at_least: "at least" | "no fewer than" | "pelo menos" | "no mínimo"
+_less_than: "less than" | "fewer than" | "menos de"
+_more_than: "more than" | "mais de"
+_between: "between" | "entre"
+_and: "and" | "e"
+_exactly: "exactly" | "exatamente"
+
+?unit: ("word" | "words" | "palavra" | "palavras") -> words
+     | ("character" | "characters" | "caractere" | "caracteres") -> characters
+     | ("paragraph" | "paragraphs" | "parágrafo" | "parágrafos") -> paragraphs
+     | ("sentence" | "sentences" | "frase" | "frases") -> sentences
+     | ("bullet point" | "bullet points" | "tópico" | "tópicos" | "marcador" | "marcadores") -> bullet_points
+
+format: _format_prefix format_name
+_format_prefix: "respond in" | "respond only in" | "return only" | "output format" ":"
+              | "responda em" | "responda apenas em" | "retorne apenas" | "formato de saída" ":"
+?format_name: "json" -> json
+            | "csv" -> csv
+            | "xml" -> xml
+            | "markdown" -> markdown
+            | ("plain text" | "texto simples") -> plain_text
+
+feature: polarity subject
+?polarity: ("include" | "inclua") -> present
+         | ("do not include" | "don't include" | "omit" | "não inclua" | "omita") -> absent
+?subject: ("citations" | "citações") -> citations
+        | "links" -> links
+        | ("examples" | "exemplos") -> examples
+
+INT: /-?[0-9]{1,9}/
+%import common.WS_INLINE
+%ignore WS_INLINE
