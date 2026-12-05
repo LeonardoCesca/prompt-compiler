@@ -1,0 +1,32 @@
+{
+  "prompts-chat": {
+    "repository": "f/prompts.chat",
+    "revision": "12468c363fd111361898b0e4a2b02483078f2ce9",
+    "license": "CC0-1.0",
+    "license_path": "LICENSE",
+    "license_file": "licenses/prompts-chat-CC0-1.0.txt",
+    "license_sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "files": {
+      "prompts.csv": "7664a0f5ddd314f24abdc53bff68418c0f6ad6ac63117fa520f8f1d63f6bc6c3"
+    },
+    "notice_sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  },
+  "anthropic-bedrock-tutorial": {
+    "repository": "anthropics/prompt-eng-interactive-tutorial",
+    "revision": "0d277542e927652da25b0014c9b346723af55881",
+    "license": "MIT-0",
+    "license_path": "AmazonBedrock/LICENSE",
+    "license_file": "licenses/anthropic-bedrock-MIT-0.txt",
+    "license_sha256": "7cb750713252efd1d578837ba8785b61319109906f0c10b87adab7cf4badfc42",
+    "license_scope": "AmazonBedrock/",
+    "files": {
+      "AmazonBedrock/anthropic/01_Basic_Prompt_Structure.ipynb": "9b697efa222ef8694876665661e7e5ab3fd85829b1599071eac46881b05338e2",
+      "AmazonBedrock/anthropic/02_Being_Clear_and_Direct.ipynb": "273ec43d709110ede28a6dcaaa26b2c60e824b9712eca1ff2c84bb5728df9c38",
+      "AmazonBedrock/anthropic/03_Assigning_Roles_Role_Prompting.ipynb": "97fadb1654de3a2f081e0753d69f4cc39ed55e68cb1d857d1f35853f63abc5f3",
+      "AmazonBedrock/anthropic/06_Precognition_Thinking_Step_by_Step.ipynb": "43cf8765fb478d58f4bd150c7427eae82cfa84f3d87b3092fa7c928063bc86f4",
+      "AmazonBedrock/anthropic/08_Avoiding_Hallucinations.ipynb": "49c22750848767efa65dd5118928b6a7a29a95f58974d3c6fa616e0516b397e9",
+      "AmazonBedrock/anthropic/09_Complex_Prompts_from_Scratch.ipynb": "d966b8edf4707e36be98489c34d6b634d510a9ed1c1ad551bd4ea123483e4e33"
+    },
+    "notice_sha256": "5025c7bbedbc8da868b6dce2ab689225b3f33c43b3f03368b0a331809b6ada26"
+  }
+}
