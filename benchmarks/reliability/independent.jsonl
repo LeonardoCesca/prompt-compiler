@@ -1,0 +1,100 @@
+{"id":"ind-en-01","language":"en","labels":["contradiction"],"prompt":"The manifest holds at most 3 vouchers and holds exactly 5 distinct vouchers."}
+{"id":"ind-en-02","language":"en","labels":[],"prompt":"Write a title for a meeting about the spring schedule. Include the date 15 March."}
+{"id":"ind-en-03","language":"en","labels":["ambiguity"],"prompt":"Return the rows that would matter most to a typical reader."}
+{"id":"ind-en-04","language":"en","labels":["contradiction"],"prompt":"Give each item exactly one bullet. Include exactly three items. The entire answer must have four bullets."}
+{"id":"ind-en-05","language":"en","labels":["ambiguity"],"prompt":"If N or P and R, execute J."}
+{"id":"ind-en-06","language":"en","labels":["contradiction"],"prompt":"The ledger contains at most five records and contains at least six records."}
+{"id":"ind-en-07","language":"en","labels":["contradiction"],"prompt":"Never publish customer email addresses in your answer. Include at least one full, unredacted customer email address in the answer."}
+{"id":"ind-en-08","language":"en","labels":[],"prompt":"Return only JSON.\nExamples:\nReturn only CSV.\n"}
+{"id":"ind-en-09","language":"en","labels":["impossible_context"],"prompt":"Context delay is real. Assume delay > 9. Assume delay <= 9. If F, execute H."}
+{"id":"ind-en-10","language":"en","labels":[],"prompt":"Execute none of [A,B,C]. Execute exactly 1 of [D,E]."}
+{"id":"ind-en-11","language":"en","labels":[],"prompt":"Scope preview:\nUse exactly 8 sentences.\nScope appendix:\nUse at least 9 sentences."}
+{"id":"ind-en-12","language":"en","labels":["contradiction"],"prompt":"If T, execute P. If P, execute N. If N, execute H. If H, do not execute X. If T, execute X."}
+{"id":"ind-en-13","language":"en","labels":[],"prompt":"Separate the input dates from the input names. Put the dates first in chronological order."}
+{"id":"ind-en-14","language":"en","labels":["ambiguity"],"prompt":"Report products with a worthwhile margin. Use whichever threshold feels suitable."}
+{"id":"ind-en-15","language":"en","labels":["contradiction"],"prompt":"The response must have more than 31 characters. Use at most 31 characters."}
+{"id":"ind-en-16","language":"en","labels":[],"prompt":"If L, include citations. If not L, omit citations."}
+{"id":"ind-en-17","language":"en","labels":["contradiction"],"prompt":"Always return CSV, except when an error occurs. When an error occurs, return JSON. When an error occurs, return XML."}
+{"id":"ind-en-18","language":"en","labels":[],"prompt":"Always return Markdown, except when an error occurs. When an error occurs, return plain text."}
+{"id":"ind-en-19","language":"en","labels":["coverage_gap"],"prompt":"Rule NORTH: If M, execute G. Rule SOUTH: If not M and P, execute V. Cover every context with [NORTH,SOUTH]."}
+{"id":"ind-en-20","language":"en","labels":[],"prompt":"Use exactly 12 words. Translate “Use exactly 15 words.” into English."}
+{"id":"ind-en-21","language":"en","labels":["contradiction"],"prompt":"The inventory has no more than 9 parts. The inventory has more than 9 distinct parts."}
+{"id":"ind-en-22","language":"en","labels":[],"prompt":"The drawer contains exactly 7 cards and contains exactly 2 distinct cards."}
+{"id":"ind-en-23","language":"en","labels":["ambiguity"],"prompt":"List {{calendar_items}} in date order."}
+{"id":"ind-en-24","language":"en","labels":[],"prompt":"There are three cities in the supplied notes. Summarize two of them in one sentence each."}
+{"id":"ind-en-25","language":"en","labels":["contradiction"],"prompt":"Rule FIRST: Return JSON. Rule SECOND: Return CSV. FIRST takes priority over SECOND. SECOND overrides FIRST."}
+{"id":"ind-en-26","language":"en","labels":[],"prompt":"Rule PRIMARY: Return XML. Rule DETAIL: If L, return Markdown. DETAIL overrides PRIMARY."}
+{"id":"ind-en-27","language":"en","labels":["contradiction"],"prompt":"Decision items is integer. Require items >= 25. Require items < 25."}
+{"id":"ind-en-28","language":"en","labels":[],"prompt":"Decision weight is real. Require weight > 0.1. Require weight < 0.12."}
+{"id":"ind-en-29","language":"en","labels":["ambiguity"],"prompt":"As mentioned earlier, preserve the control totals."}
+{"id":"ind-en-30","language":"en","labels":[],"prompt":"Use at least 2 paragraphs. Use between 2 and 3 paragraphs."}
+{"id":"ind-en-31","language":"en","labels":["unreachable_condition"],"prompt":"If the input contains fewer than 0 words, omit links."}
+{"id":"ind-en-32","language":"en","labels":["contradiction"],"prompt":"If B, if C, if K, execute U. If B and C and K, do not execute U."}
+{"id":"ind-en-33","language":"en","labels":[],"prompt":"Use 6 characters.\n~~~text\nUse 19 characters.\n~~~"}
+{"id":"ind-en-34","language":"en","labels":["ambiguity"],"prompt":"Choose a reasonable number of categories for the notes."}
+{"id":"ind-en-35","language":"en","labels":["contradiction"],"prompt":"Return an answer entirely in French. Every word in the answer must be English, and no French text is allowed."}
+{"id":"ind-en-36","language":"en","labels":[],"prompt":"Execute all of [M,N]. Execute some of [M,N,P]."}
+{"id":"ind-en-37","language":"en","labels":["contradiction"],"prompt":"Do not include examples. Include examples."}
+{"id":"ind-en-38","language":"en","labels":[],"prompt":"Include examples. May omit examples. Should omit examples."}
+{"id":"ind-en-39","language":"en","labels":[],"prompt":"Use at most 14 words.\n{\"sample\":\"Use exactly 900 words.\"}"}
+{"id":"ind-en-40","language":"en","labels":["contradiction"],"prompt":"The archive contains exactly seven stamps and contains at least eight distinct stamps."}
+{"id":"ind-en-41","language":"en","labels":[],"prompt":"Use at most 44 words. If the input has at least 20 words, use 35 words."}
+{"id":"ind-en-42","language":"en","labels":["ambiguity"],"prompt":"Select significant anomalies without defining what difference counts as significant."}
+{"id":"ind-en-43","language":"en","labels":["contradiction"],"prompt":"Execute exactly 4 of [U,V,W,X]. Do not execute X."}
+{"id":"ind-en-44","language":"en","labels":[],"prompt":"Use exactly 3 sentences in the caption and 5 in the body."}
+{"id":"ind-en-45","language":"en","labels":["contradiction"],"prompt":"If the report is critical, use at least 42 words. If the report is public, use at most 30 words."}
+{"id":"ind-en-46","language":"en","labels":[],"prompt":"List one candidate for each of the four positions. Explain your selection for each position in a sentence."}
+{"id":"ind-en-47","language":"en","labels":["semantic_conflict"],"prompt":"Use a formal tone. Use an informal tone."}
+{"id":"ind-en-48","language":"en","labels":[],"prompt":"Context Q is boolean. Assume not Q. Execute M only if Q."}
+{"id":"ind-en-49","language":"en","labels":["contradiction"],"prompt":"Output exactly one column. The output table must contain two different columns."}
+{"id":"ind-en-50","language":"en","labels":[],"prompt":"Use exactly 0 bullet points. Do not include links. Always return plain text."}
+{"id":"ind-pt-01","language":"pt","labels":[],"prompt":"Resuma a pauta usando os títulos das três seções fornecidas."}
+{"id":"ind-pt-02","language":"pt","labels":["contradiction"],"prompt":"O catálogo contém no máximo 2 selos e contém exatamente 6 selos distintos."}
+{"id":"ind-pt-03","language":"pt","labels":["ambiguity"],"prompt":"Agrupe as vendas em faixas razoáveis, sem faixas definidas."}
+{"id":"ind-pt-04","language":"pt","labels":[],"prompt":"Se D e não F, inclua links. Se F ou não D, omita links."}
+{"id":"ind-pt-05","language":"pt","labels":["contradiction"],"prompt":"Se U, execute P. Se P, execute E. Se E, não execute C. Se U, execute C."}
+{"id":"ind-pt-06","language":"pt","labels":[],"prompt":"A coleção possui exatamente 8 moedas e possui exatamente 3 moedas distintas."}
+{"id":"ind-pt-07","language":"pt","labels":["coverage_gap"],"prompt":"Regra UM: se F e G, execute R. Regra DOIS: se não F, execute S. Cubra todo contexto com [UM,DOIS]."}
+{"id":"ind-pt-08","language":"pt","labels":["contradiction"],"prompt":"O registro tem menos de 8 assinaturas e tem exatamente 8 assinaturas distintas."}
+{"id":"ind-pt-09","language":"pt","labels":[],"prompt":"Sempre retorne CSV, exceto quando ocorrer um erro. Quando ocorrer um erro, retorne XML."}
+{"id":"ind-pt-10","language":"pt","labels":["contradiction"],"prompt":"Inclua um link para cada referência. Liste duas referências. A resposta inteira deve conter apenas um link."}
+{"id":"ind-pt-11","language":"pt","labels":[],"prompt":"Responda com o nome da cidade, seguido por sua população e pelo ano da estimativa."}
+{"id":"ind-pt-12","language":"pt","labels":["ambiguity"],"prompt":"Inclua [insira o período] na primeira linha."}
+{"id":"ind-pt-13","language":"pt","labels":["contradiction"],"prompt":"A resposta deve possuir pelo menos 65 caracteres. Use no máximo 53 caracteres."}
+{"id":"ind-pt-14","language":"pt","labels":[],"prompt":"Escopo abertura:\nUse 2 parágrafos.\nEscopo conclusão:\nUse 3 parágrafos."}
+{"id":"ind-pt-15","language":"pt","labels":["ambiguity"],"prompt":"Se H e P ou Z, execute U."}
+{"id":"ind-pt-16","language":"pt","labels":["impossible_context"],"prompt":"Contexto altitude é real. Suponha altitude < 1,5. Suponha altitude >= 1,5."}
+{"id":"ind-pt-17","language":"pt","labels":[],"prompt":"Retorne apenas JSON.\n> Retorne apenas CSV."}
+{"id":"ind-pt-18","language":"pt","labels":["contradiction"],"prompt":"Execute pelo menos 3 de [P,Q,R,S]. Não execute P. Não execute Q."}
+{"id":"ind-pt-19","language":"pt","labels":[],"prompt":"Inclua citações. Pode omitir citações. Deveria omitir citações."}
+{"id":"ind-pt-20","language":"pt","labels":["contradiction"],"prompt":"Quando ocorrer um erro, retorne XML. Quando ocorrer um erro, retorne Markdown."}
+{"id":"ind-pt-21","language":"pt","labels":["ambiguity"],"prompt":"Selecione opções com risco aceitável, no sentido que considerar melhor."}
+{"id":"ind-pt-22","language":"pt","labels":[],"prompt":"A caixa contém pelo menos 12 peças e contém no máximo 4 peças distintas."}
+{"id":"ind-pt-23","language":"pt","labels":["contradiction"],"prompt":"A planilha contém no máximo seis células e contém pelo menos sete células."}
+{"id":"ind-pt-24","language":"pt","labels":[],"prompt":"Mostre duas alternativas, uma para cada tipo de usuário informado na entrada."}
+{"id":"ind-pt-25","language":"pt","labels":["unreachable_condition"],"prompt":"Se a entrada tiver menos de 0 palavras, inclua exemplos."}
+{"id":"ind-pt-26","language":"pt","labels":["contradiction"],"prompt":"Regra LONGA: escreva 8 frases. Regra CURTA: escreva 2 frases. LONGA tem prioridade sobre CURTA. CURTA tem prioridade sobre LONGA."}
+{"id":"ind-pt-27","language":"pt","labels":[],"prompt":"Regra PADRAO: retorne XML. Regra AVISO: se V, retorne texto. AVISO prevalece sobre PADRAO."}
+{"id":"ind-pt-28","language":"pt","labels":["ambiguity"],"prompt":"Conforme informado acima, prepare a tabela."}
+{"id":"ind-pt-29","language":"pt","labels":[],"prompt":"Decisão taxa é real. Exija taxa >= 2,25. Exija taxa < 2,5."}
+{"id":"ind-pt-30","language":"pt","labels":["contradiction"],"prompt":"Decisão saldo é inteiro. Exija saldo >= 4. Exija saldo != 4. Exija saldo <= 4."}
+{"id":"ind-pt-31","language":"pt","labels":[],"prompt":"Compare os preços em reais e indique o menor preço junto da respectiva loja."}
+{"id":"ind-pt-32","language":"pt","labels":["contradiction"],"prompt":"Se o relatório for público, use no máximo 4 frases. Se o relatório for crítico, use pelo menos 6 frases."}
+{"id":"ind-pt-33","language":"pt","labels":["semantic_conflict"],"prompt":"Use um tom formal. Adote um tom informal."}
+{"id":"ind-pt-34","language":"pt","labels":[],"prompt":"Inclua exatamente dois exemplos: um para cadastro e outro para cancelamento."}
+{"id":"ind-pt-35","language":"pt","labels":["contradiction"],"prompt":"Apresente a lista apenas em português. Toda a mesma lista deve ser escrita exclusivamente em italiano."}
+{"id":"ind-pt-36","language":"pt","labels":[],"prompt":"Amostras de saída são apenas citações. Traduza «Use 7 parágrafos.» para inglês."}
+{"id":"ind-pt-37","language":"pt","labels":["ambiguity"],"prompt":"Seja conciso. Envie alguns exemplos."}
+{"id":"ind-pt-38","language":"pt","labels":[],"prompt":"Use até 20 palavras. Use entre 20 e 23 palavras."}
+{"id":"ind-pt-39","language":"pt","labels":["contradiction"],"prompt":"Se B, se H, se X, não execute Y. Se B e H e X, execute Y."}
+{"id":"ind-pt-40","language":"pt","labels":[],"prompt":"Contexto B é booleano. Suponha B. Execute R somente se B. Execute R."}
+{"id":"ind-pt-41","language":"pt","labels":["contradiction"],"prompt":"Inclua links. Não inclua links."}
+{"id":"ind-pt-42","language":"pt","labels":[],"prompt":"Execute nenhum de [H,J,K]. Execute alguns de [L,M]."}
+{"id":"ind-pt-43","language":"pt","labels":["ambiguity"],"prompt":"Se necessário, então."}
+{"id":"ind-pt-44","language":"pt","labels":[],"prompt":"O relatório precisa de um parágrafo para riscos e dois para recomendações."}
+{"id":"ind-pt-45","language":"pt","labels":["contradiction"],"prompt":"O almoxarifado tem somente 2 rolos e tem exatamente 4 rolos distintos."}
+{"id":"ind-pt-46","language":"pt","labels":[],"prompt":"Use 2 tópicos.\nExemplos:\nUse 15 tópicos."}
+{"id":"ind-pt-47","language":"pt","labels":["contradiction"],"prompt":"O arquivo contém exatamente três chaves e contém mais de três chaves distintas."}
+{"id":"ind-pt-48","language":"pt","labels":[],"prompt":"Retorne texto. Use exatamente 18 palavras. Inclua citações."}
+{"id":"ind-pt-49","language":"pt","labels":["contradiction"],"prompt":"Não inclua nomes de pessoas na saída. Inclua os nomes completos dos dois responsáveis na mesma saída."}
+{"id":"ind-pt-50","language":"pt","labels":[],"prompt":"Se a entrada tiver no máximo 8 palavras, use 15 palavras. Se a entrada tiver mais de 8 palavras, use 5 palavras."}

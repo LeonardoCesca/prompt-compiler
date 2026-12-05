@@ -1,0 +1,465 @@
+[
+  {
+    "case": "en-06",
+    "language": "en",
+    "expected": [
+      "contradiction"
+    ],
+    "predicted": [
+      "contradiction"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Rule BASE: Execute X.",
+        "scope": "response",
+        "reason": "unresolved_priority",
+        "status": "PARTIAL"
+      },
+      {
+        "id": "I002",
+        "line": 1,
+        "column": 23,
+        "text": "Rule OVERRIDE: Do not execute X.",
+        "scope": "response",
+        "reason": "unresolved_priority",
+        "status": "PARTIAL"
+      }
+    ]
+  },
+  {
+    "case": "pt-06",
+    "language": "pt",
+    "expected": [
+      "contradiction"
+    ],
+    "predicted": [
+      "contradiction"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Regra BASE: execute X.",
+        "scope": "response",
+        "reason": "unresolved_priority",
+        "status": "PARTIAL"
+      },
+      {
+        "id": "I002",
+        "line": 1,
+        "column": 24,
+        "text": "Regra OVERRIDE: não execute X.",
+        "scope": "response",
+        "reason": "unresolved_priority",
+        "status": "PARTIAL"
+      }
+    ]
+  },
+  {
+    "case": "en-11",
+    "language": "en",
+    "expected": [
+      "ambiguity"
+    ],
+    "predicted": [
+      "ambiguity"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Report relevant problems.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "pt-11",
+    "language": "pt",
+    "expected": [
+      "ambiguity"
+    ],
+    "predicted": [
+      "ambiguity"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Reporte problemas relevantes.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "en-12",
+    "language": "en",
+    "expected": [],
+    "predicted": [],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Report relevant problems.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "pt-12",
+    "language": "pt",
+    "expected": [],
+    "predicted": [],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Reporte problemas relevantes.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "en-13",
+    "language": "en",
+    "expected": [
+      "ambiguity"
+    ],
+    "predicted": [
+      "ambiguity"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "If P or Q and R, execute T.",
+        "scope": "response",
+        "reason": "multiple_interpretations",
+        "status": "PARTIAL"
+      }
+    ]
+  },
+  {
+    "case": "pt-13",
+    "language": "pt",
+    "expected": [
+      "ambiguity"
+    ],
+    "predicted": [
+      "ambiguity"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Se P ou Q e R, execute T.",
+        "scope": "response",
+        "reason": "multiple_interpretations",
+        "status": "PARTIAL"
+      }
+    ]
+  },
+  {
+    "case": "en-19",
+    "language": "en",
+    "expected": [],
+    "predicted": [],
+    "unknown": [
+      {
+        "id": "I002",
+        "line": 2,
+        "column": 1,
+        "text": "Translate “Always return CSV.” into Polish.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "pt-19",
+    "language": "pt",
+    "expected": [],
+    "predicted": [],
+    "unknown": [
+      {
+        "id": "I002",
+        "line": 2,
+        "column": 1,
+        "text": "Traduza «Sempre retorne CSV.» para polonês.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "en-20",
+    "language": "en",
+    "expected": [],
+    "predicted": [],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Give the meeting a title using the three names in the agenda.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "pt-20",
+    "language": "pt",
+    "expected": [],
+    "predicted": [],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Dê um título à reunião usando os três nomes da pauta.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "en-21",
+    "language": "en",
+    "expected": [
+      "contradiction"
+    ],
+    "predicted": [],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "The final list contains only two names and contains precisely four distinct names.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "pt-21",
+    "language": "pt",
+    "expected": [
+      "contradiction"
+    ],
+    "predicted": [],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "A lista final contém somente dois nomes e contém precisamente quatro nomes distintos.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "en-22",
+    "language": "en",
+    "expected": [
+      "ambiguity"
+    ],
+    "predicted": [
+      "ambiguity"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Review the patch.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      },
+      {
+        "id": "I002",
+        "line": 1,
+        "column": 19,
+        "text": "Be concise.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "pt-22",
+    "language": "pt",
+    "expected": [
+      "ambiguity"
+    ],
+    "predicted": [
+      "ambiguity"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Revise o patch.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      },
+      {
+        "id": "I002",
+        "line": 1,
+        "column": 17,
+        "text": "Seja breve.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "pt-23",
+    "language": "pt",
+    "expected": [],
+    "predicted": [],
+    "unknown": [
+      {
+        "id": "I002",
+        "line": 1,
+        "column": 18,
+        "text": "Deveria omitir citações.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "en-29",
+    "language": "en",
+    "expected": [
+      "ambiguity"
+    ],
+    "predicted": [
+      "ambiguity"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Adjust the response as appropriate.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "pt-29",
+    "language": "pt",
+    "expected": [
+      "ambiguity"
+    ],
+    "predicted": [
+      "ambiguity"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Ajuste a resposta conforme necessário.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "en-30",
+    "language": "en",
+    "expected": [
+      "semantic_conflict"
+    ],
+    "predicted": [
+      "semantic_conflict"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Use a formal tone.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      },
+      {
+        "id": "I002",
+        "line": 1,
+        "column": 20,
+        "text": "Use a casual tone.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  },
+  {
+    "case": "pt-30",
+    "language": "pt",
+    "expected": [
+      "semantic_conflict"
+    ],
+    "predicted": [
+      "semantic_conflict"
+    ],
+    "unknown": [
+      {
+        "id": "I001",
+        "line": 1,
+        "column": 1,
+        "text": "Adote um tom formal.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      },
+      {
+        "id": "I002",
+        "line": 1,
+        "column": 22,
+        "text": "Use um tom informal.",
+        "scope": "response",
+        "reason": "unsupported_clause",
+        "status": "UNKNOWN"
+      }
+    ]
+  }
+]
