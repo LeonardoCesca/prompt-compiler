@@ -110,8 +110,11 @@ def scenario_panel(report, copy):
             for variable in scopes[scope]:
                 label = f"{variable.name} · {variable.sort}"
                 if variable.sort == "boolean":
-                    choice = st.selectbox(label, [None, True, False], format_func=lambda value: "—" if value is None
-                                         else str(value).lower())
+                    selected = st.radio(
+                        label, ("unset", "true", "false"), horizontal=True,
+                        format_func=lambda value: "—" if value == "unset" else value,
+                    )
+                    choice = None if selected == "unset" else selected == "true"
                 else:
                     choice = st.text_input(label, max_chars=24)
                 if choice is not None and choice != "":

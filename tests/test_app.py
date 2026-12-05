@@ -42,6 +42,16 @@ def test_interface_and_prompt_language_are_independent():
     assert app.metric[0].value == "1"
 
 
+def test_scenario_form_uses_the_selected_context():
+    app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
+    app.selectbox(key="example").select("transitive-en").run()
+    app.button(key="compile-native").click().run()
+    field = next(radio for radio in app.radio if radio.label == "a · boolean")
+    field.set_value("true")
+    next(button for button in app.button if button.label == "Verify context").click().run()
+    assert any(element.value == "UNSAT" for element in app.text)
+
+
 @pytest.mark.parametrize("example", list(EXAMPLES.values()), ids=lambda example: example.title)
 def test_gallery_golden_categories(example):
     report = analyze(example.prompt, example.language)
