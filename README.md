@@ -1,10 +1,16 @@
-# Prompt Compiler
+# Prompt Compiler 2.0
 
-Prompt Compiler is a free, open-source Streamlit app that checks AI prompts in English and Portuguese. It flags ambiguous instructions with linguistic rules and uses Z3 to prove contradictions in the constraints it can formally represent. The analysis runs without LLMs, API keys, token usage, or external services.
+**Good prompts are engineered.**
+
+Find logical conflicts before your AI executes them. Prompt Compiler is a free, MIT-licensed Streamlit workbench for static analysis of English and Portuguese prompts. It composes supported instructions into constraints and uses Z3 to show which requirements conflict and which context activates them. It uses no LLMs, embeddings, statistical NLP models, API keys, or external analysis services.
+
+![Prompt Compiler desktop showing a four-instruction proof and the logic graph](docs/screenshots/workbench.png)
+
+[Mobile view](docs/screenshots/mobile.png)
 
 ## Run locally
 
-Use Python 3.12. Clone the repository and create a virtual environment.
+Use Python 3.11 or 3.12.
 
 ```sh
 git clone https://github.com/LeonardoCesca/prompt-compiler.git
@@ -12,88 +18,119 @@ cd prompt-compiler
 python -m venv .venv
 ```
 
-Activate it and launch the app. Use `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell.
+Activate the environment with `source .venv/bin/activate` on Linux or macOS, or `.\.venv\Scripts\Activate.ps1` in PowerShell. Then install the runtime packages and open the Streamlit app.
 
 ```sh
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open `http://localhost:8501`. Paste a prompt or choose an example, select **Analyze Prompt**, and inspect the highlighted clauses, suggestions, and mathematical witnesses. **Download JSON** exports the findings, source offsets, metrics, and formal representation.
+Open `http://localhost:8501`. The interface language and the prompt grammar can be selected independently.
 
-## What the engine checks
+## Demonstration
 
-1. **Lexical analysis** uses spaCy tokenization and phrase rules to identify vague expressions.
-2. **Syntactic analysis** checks for unfilled placeholders, missing referents or consequents, and ambiguous conjunctions.
-3. **Semantic analysis** checks explicit relationships between directives, such as conflicting tone requests. The linguistic rules live in [rules.json](prompt_compiler/rules.json).
-4. **Formalization** parses supported clauses with [a Lark grammar](prompt_compiler/constraints.lark) and records each output requirement, optional input guard, and source span.
-5. **Verification** uses Z3 to check the recognized constraints. A conditional conflict includes a reachable input word count and, where available, output values that satisfy the other clauses in the conflicting set and violate the indicated one.
+Load **Transitive conflict (EN)** and choose **Compile Prompt**.
 
-| Status | Meaning |
+```text
+If A, execute B.
+If B, execute C.
+If C, do not execute D.
+If A, execute D.
+```
+
+The compiler reports a **conditional conflict** with `A = true` and a four-instruction unsat core. Select the finding to highlight its path in **Logic Explorer**. In **Proof Inspector**, inspect the source, the compiled expressions, or the raw report. **Scenario Explorer** lets you check `A = false` against the same rules. Change an obligation and recompile to compare the two reports. Markdown and text exports omit source excerpts by default.
+
+## Architecture
+
+```text
+Input validation → source segmentation and Unicode normalization
+                 → English or Portuguese Lark grammar → source-linked AST
+                 → shared semantic IR and scoped symbol table
+                 → Z3 constraint compilation → satisfiability and context projection
+                 → evidence gate → versioned report and dependency graph
+```
+
+| Layer | Implementation |
 | --- | --- |
-| `PROVEN` | Z3 demonstrated a contradiction or an unreachable condition within the formal representation. |
-| `SUSPECTED` | A linguistic rule identified a possible problem. |
-| `UNKNOWN` | The grammar or solver could not establish a formal verdict for the clause. |
+| Segmentation and grammar | [source.py](prompt_compiler/source.py), [syntax.py](prompt_compiler/syntax.py), [English](prompt_compiler/grammars/en.lark), [Portuguese](prompt_compiler/grammars/pt.lark), [composition](prompt_compiler/grammars/composition.lark) |
+| Semantics and verification | [semantics.py](prompt_compiler/semantics.py), [constraints.py](prompt_compiler/constraints.py), [reasoning.py](prompt_compiler/reasoning.py) |
+| Evidence and JSON contract | [evidence.py](prompt_compiler/evidence.py), [reporting.py](prompt_compiler/reporting.py), [logic_graph.py](prompt_compiler/logic_graph.py) |
+| Streamlit interface | [app.py](app.py), [components and locales](ui) |
+| Evaluation | [benchmarks](benchmarks), [tests](tests), [GitHub Actions](.github/workflows/ci.yml) |
 
-### Supported formal directives
+spaCy uses a blank tokenizer and explicit [linguistic rules](prompt_compiler/rules.json). Lark produces independently parsed bilingual ASTs with source offsets, lines, and columns. The verifier distinguishes context symbols from decisions, tracks each constraint to an instruction, and checks ambiguous groupings for differences under formalized premises. The evidence gate rejects findings without valid provenance or the required solver result.
 
-| Constraint | English example | Portuguese example |
+## Supported language and operators
+
+Prefer one directive per sentence or list item. Explicit `Scope summary:` and `Escopo resumo:` headings name independent scopes. Headings such as `Instructions:` or `Instruções:` return to the default response scope.
+
+| Construct | English example | Portuguese example |
 | --- | --- | --- |
-| Exact count, bound, or inclusive range | `Write between 2 and 4 sentences.` | `Escreva entre 2 e 4 frases.` |
-| Single declared output format | `Output format: JSON.` | `Formato de saída: JSON.` |
-| Inclusion or omission | `Omit citations.` | `Não inclua citações.` |
-| Conditional requirement | `If the input has more than 100 words, use at most 30 words.` | `Se a entrada tiver mais de 100 palavras, use no máximo 30 palavras.` |
+| Required count | `The response must contain at least 80 words.` | `A resposta deve conter pelo menos 80 palavras.` |
+| Output format | `Always return JSON.` | `Sempre retorne JSON.` |
+| Prohibition | `Do not execute D.` | `Não execute D.` |
+| Permission / recommendation | `May execute D.` / `Should execute D.` | `Pode executar D.` / `Deveria executar D.` |
+| Compound sufficient condition | `If A and not B, execute D.` | `Se A e não B, execute D.` |
+| Necessary condition | `Execute D only if A.` | `Execute D somente se A.` |
+| Exception | `Always return JSON, except when an error occurs.` | `Sempre retorne JSON, exceto quando ocorrer um erro.` |
+| Definition | `Consider relevant every problem with severity > 7.` | `Considere relevante todo problema com severidade superior a 7.` |
+| Context premise and declaration | `Context load is real. Assume load > 0.5.` | `Contexto load é real. Suponha load > 0,5.` |
+| Finite set and cardinality | `Execute exactly 2 of [A,B,C].` | `Execute exatamente 2 de [A,B,C].` |
+| Explicit priority | `Rule R1: Return JSON. Rule R2: If A, return CSV. R2 overrides R1.` | `Regra R1: retorne JSON. Regra R2: se A, retorne CSV. R2 tem prioridade sobre R1.` |
+| Explicit completeness | `Cover every context with [R1,R2].` | `Cubra todo contexto com [R1,R2].` |
 
-Counts cover words, characters, sentences, paragraphs, and bullet points. Formats cover JSON, CSV, XML, Markdown, and plain text. Inclusion rules cover citations, links, and examples. Put each directive in its own sentence or list item.
+- Boolean conjunction requires every operand. Disjunction is inclusive. Negation complements the operand. Implication `P → Q` prohibits `P ∧ ¬Q`. Equivalence requires both implications. Parenthesize mixed conjunctions and disjunctions to select a grouping. Otherwise the supported groupings may be compared symbolically.
+- An `if` condition is sufficient for its obligation. `Only if A` makes `A` necessary for the requested action. An exception negates part of the activation guard. A priority edge disables the lower rule when the higher rule's effective guard holds. Priorities apply to explicitly named obligations within their scope.
+- Single-letter and snake-case names can denote symbolic predicates or actions. Expressions targeted by obligations identify decision symbols unless explicitly declared otherwise. Guard-only symbols identify context. Use declarations to assign named Boolean, Integer, or Real variables. Named problem properties and report properties remain distinct.
+- Numerical constraints support `<`, `≤`, `=`, `≠`, `≥`, `>`, and inclusive intervals. Counts are nonnegative integers. The built-in format enum has JSON, CSV, XML, Markdown, and plain text. Finite sets are explicit lists of Boolean members with cardinality compiled as a sum of membership indicators.
+- `MUST` contributes a hard constraint. Prohibitions require negation. `MAY` and `SHOULD` remain visible in the IR and scenario view without adding hard constraints. An explicitly required completeness test checks the union of the named rule guards against the declared context.
 
-**Formal Coverage** is the number of formally parsed clauses divided by the number of analyzed clauses. **Ambiguities** counts lexical and syntactic suspicions. **Proven Contradictions** counts unsatisfiable output requirements, including those activated by reachable conditions. An unreachable condition is a separate proven finding.
+### Mathematical verification
 
-The **Prompt Quality Score** is `max(0, round(70 + 30 × coverage) − 25 × proven findings − 8 × suspected findings)`, with coverage expressed as a fraction. The score is a heuristic and does not estimate an LLM’s probability of success. Prompts with zero analyzable clauses receive no score.
+Let `B(C)` be the formalized premises and context domains, and `F(C,D)` the active obligations and decision domains. The solver checks `B ∧ F` for global satisfiability. For conditional conflicts it projects the decision variables and searches symbolically for `∃C: B(C) ∧ ¬∃D: F(C,D)`. In a candidate context it checks the original constraints again and extracts source-linked evidence. This procedure avoids enumerating all Boolean context assignments. [Z3 tactic reference](https://microsoft.github.io/z3guide/docs/strategies/summary/)
 
-### Privacy
+**PROVEN** means Z3 demonstrated the property under the supported interpretation. **SUSPECTED** means there is linguistic evidence or a difference between possible interpretations. **UNKNOWN** records unsupported interpretation or an incomplete check. A satisfiable model describes one assignment. The exported JSON has deterministic IDs, version and grammar hashes, a SHA-256 input hash, and a canonical serialization for a fixed environment and configuration. Operational timings belong to benchmark data.
 
-The app processes prompts and reports in memory for the active Streamlit session. It has no accounts, database, prompt logs, or public REST API. Streamlit usage telemetry is disabled. The downloaded JSON contains the excerpts used as evidence.
-
-## Tests and benchmark
+## Reliability
 
 ```sh
 python -m pip install -r requirements-dev.txt
-python -m pytest -q
-python -m benchmark.run
+python -m ruff check .
+python -m coverage run -m pytest -q
+python -m coverage report
+python -m benchmarks.evaluate
 ```
 
-The [hand-labeled benchmark](benchmark/cases.json) contains 64 authored prompts, 32 per language. Prompt-level evaluation checks whether any annotated issue is detected. Category-level evaluation treats each combination of prompt and issue category as a binary decision and pools the counts across categories. `UNKNOWN` findings are abstentions. Formal Coverage aggregates parsed and analyzed clause counts across the corpus.
+The [development corpus](benchmarks/development/cases.json) preserves the 64 v1 prompts. The [holdout](benchmarks/holdout/pairs.json) contains another 60 hand-labeled prompts, 30 per language, frozen before evaluation. Regression fixtures protect known behaviors. Hypothesis generates logical structures and then renders prompts. An independent truth table checks small Boolean domains. Metamorphic tests exercise equivalent wording, Unicode forms, and logical transformations.
 
-| Metric | Prompt level | Category level, micro |
-| --- | ---: | ---: |
-| Precision | 93.33% | 93.75% |
-| Recall | 77.78% | 78.95% |
-| F1-score | 84.85% | 85.71% |
-| False positive rate | 7.14% | 0.92% |
-| False negative rate | 22.22% | 21.05% |
-| True positives / false positives | 28 / 2 | 30 / 2 |
-| True negatives / false negatives | 26 / 8 | 216 / 8 |
+| Metric | v1 development, 64 | v2 same prompts, 64 | v2 holdout, 60 |
+| --- | ---: | ---: | ---: |
+| Precision | 93.33% | 100.00% | 100.00% |
+| Recall | 77.78% | 77.78% | 94.74% |
+| F1 | 84.85% | 87.50% | 97.30% |
+| False positive rate | 7.14% | 0.00% | 0.00% |
+| False negative rate | 22.22% | 22.22% | 5.26% |
+| TP / FP / TN / FN | 28 / 2 / 26 / 8 | 28 / 0 / 28 / 8 | 36 / 0 / 22 / 2 |
+| Formal coverage | 58/105 · 55.24% | 58/105 · 55.24% | 105/132 · 79.55% |
 
-**Formal Coverage was 55.24% (58 of 105 clauses).** Both false positives flagged a vague quantity that the rest of the sentence resolved. Missed cases include informal requests, paraphrased constraints, and conditions involving age. The benchmark is a small development corpus. Its results describe these prompts and do not estimate performance on unseen prompts.
+The headline unit is a prompt with any annotated problem. The evaluator also checks each prompt/category combination and reports interpretation and verification separately, including by language. Formal coverage is the fraction of analyzed instructions compiled to the IR. Unknown rate includes partially interpreted clauses. Stability compares canonical reports over two runs and excludes runs with inconclusive solver results. Latency measures one analysis per prompt on the machine recorded in the snapshot. Missed problems still count against recall when the engine abstains. The two holdout misses are prose descriptions of the same list-length contradiction in each language.
 
-## Limitations
+The results characterize these authored corpora. Their size, paired translations, and selected language constructs limit generalization. The 95% precision, 80% recall, 5% FPR, and 100% stability engineering targets are tracked independently of the observed sample. [Measured results and per-language counts](benchmarks/published.json) · [v1 baseline](benchmarks/baseline.json)
 
-- Proofs apply to the supported representation. Counts are nonnegative and modeled independently, and output formats are modeled as a single declared choice. The solver does not construct or validate a complete response.
-- Formalization works on standalone directives. Nested conditionals, `else` branches, section-specific requirements, cross-clause references, and prose paraphrases can fall outside the grammar. Quoted examples, block quotes, and fenced code are excluded or masked during analysis.
-- Conditions use the input's word count. The solver reports a conflicting subset per checked branch and may omit additional conflicts in a branch that already has a proof. An unconditional conflict takes precedence for the same output attribute.
-- Rules can miss issues or flag wording that is clear in context. A report with zero proven contradictions establishes no guarantee about instructions beyond the formal coverage.
-- The app accepts up to 12,000 characters and analyzes up to 200 clauses per prompt.
+## Privacy, accessibility, and limits
 
-## Deploy on Streamlit Community Cloud
+- The hosting server processes the prompt and up to two reports in session memory. The app has no accounts, database, public REST API, prompt logs, or shared prompt cache. Avoid entering credentials or confidential information. The detailed JSON can contain excerpts.
+- The app uses system fonts and a native multiline input with a local line-number and clipboard enhancement. The plain editor and text dependency list are available as alternatives. Plotly supplies pan, zoom, and node selection. The interface targets WCAG 2.2 AA and has keyboard, contrast, and responsive checks. A complete conformance audit remains pending.
+- The engine limits prompts to 12,000 characters and 200 instructions. It caps clause and AST size, nesting, and alternative count. Solver calls have resource limits and a shared time budget. Hard process memory isolation depends on the host.
+- Proofs cover the formalized instructions and premises. Free prose, undeclared vocabulary, unsupported scope relations, and complex unrestricted quantification can remain unknown. The verifier reports a representative core per connected group and can omit other conflicts in that group. The tool does not predict correctness or behavior of a model.
+- Planned extensions include richer typed entity relations, explicit finite-domain quantifiers, broader controlled phrasing, and exploration of additional independent cores within the same component.
 
-1. Make the GitHub repository public and push the branch containing `app.py` and `requirements.txt`.
-2. In Streamlit Community Cloud, create an app from the GitHub repository. Select the branch you pushed and use `app.py` as the entry point.
-3. Select Python 3.12 under Advanced settings and deploy. The app requires no secrets or model downloads.
+## Publish on Streamlit Community Cloud
 
-Hosting is subject to the platform's resource and availability limits. [Deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Community Cloud limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/status)
+Push the branch containing `app.py`, `requirements.txt`, and the tracked assets to a public GitHub repository. In Community Cloud, create an app from that branch, set `app.py` as the entry point, and select Python 3.12. The runtime requires no secrets or model downloads. The GitHub Actions workflow checks Python 3.11 and 3.12 on Linux. Hosting is subject to Community Cloud resource and availability limits. [Deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Community Cloud limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/status)
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). The terminal glyph is distributed with the [Lucide and Feather notices](ui/LUCIDE-LICENSE.txt).
 
 Developed by Leonardo Cesca.
